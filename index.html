@@ -1918,7 +1918,7 @@ body.cloak-open{overflow:hidden!important}
         'Enregistrer':['Save','Guardar','Speichern','Salva'],
         'Annuler':['Cancel','Cancelar','Abbrechen','Annulla'],
         'Modifier mon profil':['Edit my profile','Editar mi perfil','Mein Profil bearbeiten','Modifica il mio profilo'],
-        'Tes favoris, playlists et informations de compte sont enregistrés sur cet appareil.':['Your favorites, playlists, and account details are saved on this device.','Tus favoritos, listas e información de cuenta se guardan en este dispositivo.','Deine Favoriten, Playlists und Kontodaten werden auf diesem Gerät gespeichert.','I tuoi preferiti, le playlist e i dati dell’account sono salvati su questo dispositivo.'],
+        'Compte local uniquement : tes favoris, playlists et informations restent dans ce navigateur. Pas de connexion Google ni de synchronisation entre appareils.':['Local account only: your favorites, playlists, and details stay in this browser. No Google sign-in or syncing between devices.','Solo cuenta local: tus favoritos, listas e información permanecen en este navegador. No hay inicio de sesión con Google ni sincronización entre dispositivos.','Nur lokales Konto: Deine Favoriten, Playlists und Angaben bleiben in diesem Browser. Keine Google-Anmeldung oder Synchronisierung zwischen Geräten.','Solo account locale: preferiti, playlist e informazioni restano in questo browser. Nessun accesso Google o sincronizzazione tra dispositivi.'],
         'Se déconnecter':['Log out','Cerrar sesión','Abmelden','Esci'],
         'Non renseigné':['Not provided','No indicado','Nicht angegeben','Non specificato'],
         'Compte déjà créé':['Existing account','Cuenta ya creada','Bestehendes Konto','Account già esistente'],
@@ -2012,6 +2012,9 @@ body.cloak-open{overflow:hidden!important}
         'Importer un fichier .pptx depuis cet appareil':['Import a .pptx file from this device','Importar un archivo .pptx desde este dispositivo','Eine .pptx-Datei von diesem Gerät importieren','Importa un file .pptx da questo dispositivo'],
         'Le fichier est lu directement dans ce navigateur et n’est pas envoyé.':['The file is read directly in this browser and is not uploaded.','El archivo se lee directamente en este navegador y no se envía.','Die Datei wird direkt in diesem Browser gelesen und nicht hochgeladen.','Il file viene letto direttamente nel browser e non viene caricato.'],
         'Ouvrir un lien public OneDrive / PowerPoint Online ou Google Slides':['Open a public OneDrive / PowerPoint Online or Google Slides link','Abrir un enlace público de OneDrive / PowerPoint Online o Google Slides','Öffentlichen OneDrive- / PowerPoint-Online- oder Google-Slides-Link öffnen','Apri un link pubblico OneDrive / PowerPoint Online o Google Slides'],
+        'Ouvrir un site externe dans un nouvel onglet':['Open an external site in a new tab','Abrir un sitio externo en una pestaña nueva','Externe Website in einem neuen Tab öffnen','Apri un sito esterno in una nuova scheda'],
+        'Le site s’ouvrira sur son vrai domaine dans un nouvel onglet.':['The site will open on its real domain in a new tab.','El sitio se abrirá en su dominio real en una pestaña nueva.','Die Website wird unter ihrer echten Domain in einem neuen Tab geöffnet.','Il sito si aprirà sul suo vero dominio in una nuova scheda.'],
+        'Ouvrir le site':['Open site','Abrir sitio','Website öffnen','Apri sito'],
         'Ouvrir le lien':['Open link','Abrir enlace','Link öffnen','Apri link'],
         'Revenir à ma présentation':['Back to my presentation','Volver a mi presentación','Zurück zu meiner Präsentation','Torna alla mia presentazione'],
         'Ouvrir dans un nouvel onglet':['Open in a new tab','Abrir en una pestaña nueva','In neuem Tab öffnen','Apri in una nuova scheda'],
@@ -3044,7 +3047,7 @@ function openWelcomeAuth(mode) {
             <p class="account-message" id="accountProfileMessage" aria-live="polite"></p>
         </section>
         <div class="account-footer">
-            <p class="account-local-note">Tes favoris, playlists et informations de compte sont enregistrés sur cet appareil.</p>
+            <p class="account-local-note">Compte local uniquement : tes favoris, playlists et informations restent dans ce navigateur. Pas de connexion Google ni de synchronisation entre appareils.</p>
             <button type="button" class="account-logout-button" onclick="logoutFromAccount()">Se déconnecter</button>
         </div>
     </section>
@@ -4098,6 +4101,14 @@ function openWelcomeAuth(mode) {
             <button type="button" class="cloak-btn" onclick="closeExternalPpt()">Revenir à ma présentation</button>
           </div>
         </form>
+        <form class="ppt-file-link" id="external-site-form">
+          <label for="external-site-input">Ouvrir un site externe dans un nouvel onglet</label>
+          <input id="external-site-input" type="url" inputmode="url" placeholder="https://..." autocomplete="url" required>
+          <p>Le site s’ouvrira sur son vrai domaine dans un nouvel onglet.</p>
+          <div class="ppt-file-actions">
+            <button type="submit" class="cloak-btn">Ouvrir le site</button>
+          </div>
+        </form>
         <p class="ppt-file-notice">Les fichiers .pptx sont affichés en mode compatibilité : la mise en page, les polices, animations et transitions complexes peuvent différer. Pour les liens, l’accès doit être public et l’intégration autorisée par le service.</p>
         <div class="ppt-file-status" id="ppt-file-status" role="status" aria-live="polite"></div>
       </section>
@@ -4693,6 +4704,23 @@ function openWelcomeAuth(mode) {
     } catch(error) {
       setPptFileStatus(error instanceof Error?error.message:'Impossible d’ouvrir ce lien.','error');
     }
+  });
+
+  document.getElementById('external-site-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    let url;
+    try {
+      url=new URL(document.getElementById('external-site-input').value.trim());
+    } catch {
+      setPptFileStatus('Entre un lien valide commençant par https://.','error');
+      return;
+    }
+    if(url.protocol!=='https:' || url.username || url.password){
+      setPptFileStatus('Seuls les liens https:// sans identifiants sont acceptés.','error');
+      return;
+    }
+    window.open(url.href,'_blank','noopener,noreferrer');
+    setPptFileStatus('Demande d’ouverture envoyée au navigateur.');
   });
 
   window.addEventListener('resize',resizeImportedCanvas);
