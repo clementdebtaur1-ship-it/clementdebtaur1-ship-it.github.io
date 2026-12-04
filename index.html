@@ -1560,8 +1560,12 @@
 body.cloak-open{overflow:hidden!important}
 .cloak-shell{width:100vw!important;height:100vh!important;max-height:none!important;display:grid!important;grid-template-rows:58px 1fr!important;gap:0!important;background:#f4f5f7!important}
 .cloak-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 22px!important;background:#fff!important;border:0!important;border-bottom:1px solid #d9dce1!important;border-radius:0!important;box-shadow:0 2px 8px rgba(0,0,0,.08)!important;font-family:Arial,Helvetica,sans-serif!important}
+.cloak-topbar{position:relative;z-index:13}
 .cloak-brand{font-size:15px!important;font-weight:700!important;color:#24272c!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cloak-top-actions{display:flex;gap:8px;align-items:center}
+.cloak-mode-switch{display:flex;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.35);border-radius:5px}
+.cloak-mode-switch .cloak-btn{min-width:auto!important;height:32px!important;padding:5px 12px!important}
+#cloak-overlay .cloak-mode-switch .active{background:#fff!important;color:#a8321a!important}
 .cloak-btn{border:1px solid #c9cdd3!important;background:#fff!important;color:#333!important;border-radius:5px!important;padding:7px 13px!important;cursor:pointer;font-size:13px!important;font-weight:600!important}
 .cloak-btn:hover{background:#f0f2f5!important}
 .cloak-controls{display:flex;align-items:center;gap:10px;padding:10px 22px!important;background:#fff;border-bottom:1px solid #e0e2e6;position:absolute;top:58px;left:0;right:0;z-index:3;transform:translateY(-120%);opacity:0;visibility:hidden;transition:transform .22s ease,opacity .18s ease,visibility .18s ease;box-shadow:0 4px 12px rgba(0,0,0,.08);pointer-events:none}
@@ -1688,6 +1692,19 @@ body.cloak-open{overflow:hidden!important}
 .ppt-external-view{position:absolute;inset:62px 0 0;z-index:12;background:#f4f4f4}
 .ppt-external-view[hidden]{display:none!important}
 .ppt-external-view iframe{width:100%;height:100%;border:0;background:#fff}
+.external-web-view{position:absolute;inset:62px 0 0;z-index:12;display:grid;grid-template-rows:auto auto 1fr;background:#f4f4f4}
+.external-web-view[hidden]{display:none!important}
+.external-web-toolbar{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px;background:#fff;border-bottom:1px solid #c9c9c9;font:13px Arial,sans-serif}
+.external-web-toolbar form{display:flex;flex:1;min-width:0;gap:8px}
+.external-web-toolbar input{flex:1;min-width:0;padding:7px 10px;border:1px solid #b8b8b8;border-radius:4px;font:inherit}
+.external-web-domain{flex:0 0 auto;padding:7px 10px;border-radius:4px;background:#eef2f6;color:#333;font-weight:700}
+.external-web-domain.error{background:#fff0f0;color:#a12622}
+.external-web-label{flex:0 0 auto;color:#555;font-weight:700}
+.external-web-status{padding:5px 16px;background:#f8f9fa;color:#555;font:12px Arial,sans-serif}
+.external-web-frame{width:100%;height:100%;border:0;background:#fff}
+.external-web-newtab{flex:0 0 auto;color:#174ea6}
+#cloak-overlay.web-mode-open .cloak-controls,#cloak-overlay.web-mode-open .cloak-sidebar,#cloak-overlay.web-mode-open .cloak-slide,#cloak-overlay.web-mode-open .cloak-footer{visibility:hidden}
+#cloak-overlay.web-mode-open #cloak-prev-button,#cloak-overlay.web-mode-open #cloak-next-button{display:none!important}
 .ppt-external-close{position:absolute;right:16px;top:10px;z-index:2;padding:7px 12px;border:1px solid #bbb;border-radius:4px;background:#fff;color:#222;font:12px Arial,sans-serif;cursor:pointer}
 .ppt-external-newtab{right:185px;text-decoration:none}
 #cloak-overlay.external-ppt-open .cloak-controls,#cloak-overlay.external-ppt-open .cloak-sidebar,#cloak-overlay.external-ppt-open .cloak-slide,#cloak-overlay.external-ppt-open .cloak-footer{visibility:hidden}
@@ -1696,6 +1713,7 @@ body.cloak-open{overflow:hidden!important}
 #cloak-overlay .ppt-imported-canvas{width:min(100%,1200px,calc((100vh - 230px)*1.7778));max-height:100%;aspect-ratio:16/9}
 #cloak-overlay .ppt-imported-element.ppt-imported-text{padding:0;white-space:pre-wrap;font-family:Arial,sans-serif}
 @media(max-width:700px){.ppt-file-menu{grid-template-columns:1fr}.ppt-file-menu h3,.ppt-file-notice,.ppt-file-menu .ppt-file-status{grid-column:1}}
+@media(max-width:600px){#cloak-overlay .cloak-topbar{gap:5px;padding:0 6px!important}.cloak-brand{max-width:22vw;font-size:12px!important}.cloak-mode-switch{gap:1px;padding:2px}.cloak-mode-switch .cloak-btn{padding:4px 7px!important;font-size:11px!important}.cloak-top-actions{gap:2px!important}.cloak-top-actions .cloak-btn{min-width:30px!important;padding:5px 7px!important}.external-web-toolbar{flex-wrap:wrap;padding:6px 8px}.external-web-toolbar form{flex-basis:100%;order:2}.external-web-domain{max-width:55vw;overflow:hidden;text-overflow:ellipsis}.external-web-newtab{font-size:12px}}
 .ppt-tool-group{display:flex;align-items:center;gap:5px;padding:3px 14px;border-right:1px solid #ddd;color:#555;font:11px Arial,sans-serif}
 .ppt-tool-group button{border:0;background:transparent;color:#444;font:11px Arial,sans-serif;text-align:left;cursor:pointer}
 .ppt-tool-group span{font-size:22px;color:#d24726}
@@ -2012,9 +2030,11 @@ body.cloak-open{overflow:hidden!important}
         'Importer un fichier .pptx depuis cet appareil':['Import a .pptx file from this device','Importar un archivo .pptx desde este dispositivo','Eine .pptx-Datei von diesem Gerät importieren','Importa un file .pptx da questo dispositivo'],
         'Le fichier est lu directement dans ce navigateur et n’est pas envoyé.':['The file is read directly in this browser and is not uploaded.','El archivo se lee directamente en este navegador y no se envía.','Die Datei wird direkt in diesem Browser gelesen und nicht hochgeladen.','Il file viene letto direttamente nel browser e non viene caricato.'],
         'Ouvrir un lien public OneDrive / PowerPoint Online ou Google Slides':['Open a public OneDrive / PowerPoint Online or Google Slides link','Abrir un enlace público de OneDrive / PowerPoint Online o Google Slides','Öffentlichen OneDrive- / PowerPoint-Online- oder Google-Slides-Link öffnen','Apri un link pubblico OneDrive / PowerPoint Online o Google Slides'],
-        'Ouvrir un site externe dans un nouvel onglet':['Open an external site in a new tab','Abrir un sitio externo en una pestaña nueva','Externe Website in einem neuen Tab öffnen','Apri un sito esterno in una nuova scheda'],
-        'Le site s’ouvrira sur son vrai domaine dans un nouvel onglet.':['The site will open on its real domain in a new tab.','El sitio se abrirá en su dominio real en una pestaña nueva.','Die Website wird unter ihrer echten Domain in einem neuen Tab geöffnet.','Il sito si aprirà sul suo vero dominio in una nuova scheda.'],
-        'Ouvrir le site':['Open site','Abrir sitio','Website öffnen','Apri sito'],
+        'PowerPoint':['PowerPoint','PowerPoint','PowerPoint','PowerPoint'],
+        'Web':['Web','Web','Web','Web'],
+        'Site externe — domaine affiché':['External site — domain shown','Sitio externo — dominio visible','Externe Website — Domain wird angezeigt','Sito esterno — dominio visibile'],
+        'Ouvrir dans Web':['Open in Web','Abrir en Web','In Web öffnen','Apri nel Web'],
+        'Ouvrir le site externe':['Open external site','Abrir sitio externo','Externe Website öffnen','Apri sito esterno'],
         'Ouvrir le lien':['Open link','Abrir enlace','Link öffnen','Apri link'],
         'Revenir à ma présentation':['Back to my presentation','Volver a mi presentación','Zurück zu meiner Präsentation','Torna alla mia presentazione'],
         'Ouvrir dans un nouvel onglet':['Open in a new tab','Abrir en una pestaña nueva','In neuem Tab öffnen','Apri in una nuova scheda'],
@@ -4060,9 +4080,13 @@ function openWelcomeAuth(mode) {
   <div class="cloak-shell">
     <div class="cloak-topbar">
       <div class="cloak-brand" id="cloak-brand">Chapitre • Présentation</div>
+      <div class="cloak-mode-switch" role="group" aria-label="Mode d’affichage">
+        <button class="cloak-btn active" id="cloak-powerpoint-mode" type="button" aria-pressed="true" onclick="setStealthMode('powerpoint')">PowerPoint</button>
+        <button class="cloak-btn" id="cloak-web-mode" type="button" aria-pressed="false" onclick="setStealthMode('web')">Web</button>
+      </div>
       <div class="cloak-top-actions">
-        <button class="cloak-btn" type="button" onclick="previousStealthSlide()">←</button>
-        <button class="cloak-btn" type="button" onclick="nextStealthSlide()">→</button>
+        <button class="cloak-btn" id="cloak-prev-button" type="button" onclick="previousStealthSlide()">←</button>
+        <button class="cloak-btn" id="cloak-next-button" type="button" onclick="nextStealthSlide()">→</button>
         <button class="cloak-btn" type="button" onclick="toggleStealthCloak()">Échap</button>
       </div>
     </div>
@@ -4099,14 +4123,6 @@ function openWelcomeAuth(mode) {
           <div class="ppt-file-actions">
             <button type="submit" class="cloak-btn">Ouvrir le lien</button>
             <button type="button" class="cloak-btn" onclick="closeExternalPpt()">Revenir à ma présentation</button>
-          </div>
-        </form>
-        <form class="ppt-file-link" id="external-site-form">
-          <label for="external-site-input">Ouvrir un site externe dans un nouvel onglet</label>
-          <input id="external-site-input" type="url" inputmode="url" placeholder="https://..." autocomplete="url" required>
-          <p>Le site s’ouvrira sur son vrai domaine dans un nouvel onglet.</p>
-          <div class="ppt-file-actions">
-            <button type="submit" class="cloak-btn">Ouvrir le site</button>
           </div>
         </form>
         <p class="ppt-file-notice">Les fichiers .pptx sont affichés en mode compatibilité : la mise en page, les polices, animations et transitions complexes peuvent différer. Pour les liens, l’accès doit être public et l’intégration autorisée par le service.</p>
@@ -4175,6 +4191,19 @@ function openWelcomeAuth(mode) {
       <a class="ppt-external-close ppt-external-newtab" id="ppt-external-newtab" target="_blank" rel="noopener noreferrer">Ouvrir dans un nouvel onglet</a>
       <iframe id="ppt-external-frame" title="Présentation PowerPoint en ligne" referrerpolicy="no-referrer" allowfullscreen></iframe>
     </div>
+    <section class="external-web-view" id="external-web-view" aria-label="Site externe — domaine affiché" hidden>
+      <div class="external-web-toolbar">
+        <span class="external-web-label">Site externe</span>
+        <form id="external-site-form">
+          <input id="external-site-input" type="url" inputmode="url" placeholder="https://..." autocomplete="url" aria-label="Adresse du site externe" required>
+          <button class="cloak-btn" type="submit">Ouvrir dans Web</button>
+        </form>
+        <span class="external-web-domain" id="external-web-domain" role="status">Aucun site ouvert</span>
+        <a class="external-web-newtab" id="external-web-newtab" target="_blank" rel="noopener noreferrer" hidden>Ouvrir le site externe</a>
+      </div>
+      <div class="external-web-status">Certains sites refusent l’affichage intégré. Leur domaine reste indiqué; utilise « Ouvrir le site externe » si nécessaire.</div>
+      <iframe class="external-web-frame" id="external-web-frame" title="Aperçu du site externe" referrerpolicy="no-referrer"></iframe>
+    </section>
     <div class="cloak-footer">← → pour changer de diapositive • Échap pour fermer</div>
   </div>
 </div>
@@ -4641,6 +4670,41 @@ function openWelcomeAuth(mode) {
     cloak.classList.remove('external-ppt-open');
   };
 
+  window.setStealthMode=function(mode){
+    const isWeb=mode==='web';
+    const webView=document.getElementById('external-web-view');
+    const powerpointButton=document.getElementById('cloak-powerpoint-mode');
+    const webButton=document.getElementById('cloak-web-mode');
+    document.getElementById('ppt-file-menu').hidden=true;
+    document.querySelector('.ppt-file-tab')?.setAttribute('aria-expanded','false');
+    closeExternalPpt();
+    cloak.classList.toggle('web-mode-open',isWeb);
+    webView.hidden=!isWeb;
+    powerpointButton.classList.toggle('active',!isWeb);
+    webButton.classList.toggle('active',isWeb);
+    powerpointButton.setAttribute('aria-pressed',String(!isWeb));
+    webButton.setAttribute('aria-pressed',String(isWeb));
+    if(isWeb){
+      clearTimeout(controlsTimer);
+      if(topbar) topbar.classList.remove('is-faded');
+      if(favicon) favicon.setAttribute('href',originalFavicon);
+      document.getElementById('external-site-input').focus();
+    } else {
+      closeExternalSite();
+      setStealthFavicon(document.getElementById('cloak-favicon-select').value);
+    }
+  };
+
+  function closeExternalSite(){
+    const frame=document.getElementById('external-web-frame');
+    const link=document.getElementById('external-web-newtab');
+    const domain=document.getElementById('external-web-domain');
+    if(frame) frame.src='about:blank';
+    if(link){ link.removeAttribute('href'); link.hidden=true; }
+    domain.textContent='Aucun site ouvert';
+    domain.classList.remove('error');
+  }
+
   function externalPptEmbedUrl(value){
     let url;
     try { url=new URL(value); } catch { throw new Error('Entre un lien valide commençant par https://.'); }
@@ -4712,15 +4776,25 @@ function openWelcomeAuth(mode) {
     try {
       url=new URL(document.getElementById('external-site-input').value.trim());
     } catch {
-      setPptFileStatus('Entre un lien valide commençant par https://.','error');
+      const domain=document.getElementById('external-web-domain');
+      domain.textContent='Entre une URL valide en https://.';
+      domain.classList.add('error');
       return;
     }
     if(url.protocol!=='https:' || url.username || url.password){
-      setPptFileStatus('Seuls les liens https:// sans identifiants sont acceptés.','error');
+      const domain=document.getElementById('external-web-domain');
+      domain.textContent='HTTPS sans identifiants requis.';
+      domain.classList.add('error');
       return;
     }
-    window.open(url.href,'_blank','noopener,noreferrer');
-    setPptFileStatus('Demande d’ouverture envoyée au navigateur.');
+    const frame=document.getElementById('external-web-frame');
+    const newTab=document.getElementById('external-web-newtab');
+    document.getElementById('external-web-domain').textContent=url.hostname;
+    document.getElementById('external-web-domain').classList.remove('error');
+    newTab.href=url.href;
+    newTab.hidden=false;
+    frame.title=`Aperçu du site externe : ${url.hostname}`;
+    frame.src=url.href;
   });
 
   window.addEventListener('resize',resizeImportedCanvas);
@@ -5011,12 +5085,14 @@ function openWelcomeAuth(mode) {
     document.body.classList.toggle('cloak-open',v);
     if(v){
       currentSlide=0;
+      window.setStealthMode('powerpoint');
       renderSlides();
-      setStealthFavicon(document.getElementById('cloak-favicon-select').value);
       if(controls) controls.classList.remove('is-revealed');
       if(topbar) topbar.classList.add('is-faded');
     } else {
       closeExternalPpt();
+      closeExternalSite();
+      cloak.classList.remove('web-mode-open');
       if(importedPptMode){
         releasePptObjectUrls();
         importedPptMode=false;
