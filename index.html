@@ -492,6 +492,19 @@
 
         #categoryTabs .tab-btn {
             user-select: none;
+            flex: 0 1 auto;
+            max-width: 100%;
+        }
+
+        @media (max-width: 760px) {
+            #categoryTabs {
+                gap: 8px;
+                padding: 10px 12px 12px;
+            }
+            #categoryTabs .tab-btn {
+                font-size: 0.82rem;
+                padding: 6px 9px;
+            }
         }
 
         .category-section {
@@ -1894,11 +1907,11 @@ body.cloak-open{overflow:hidden!important}
 
 <script>
     const siteTranslations = {
-        fr: { pageTitle: 'Zoltrogame - Le site de mini-jeux en ligne', title: 'Bienvenue sur Zoltrogame !', search: 'Rechercher un jeu...', fullscreen: 'Plein Écran', random: 'Jeu Aléatoire', all: 'Tous', action: 'Action / FPS', course: 'Course / Conduite', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horreur', emulateur: 'Émulateur', strategie: 'Stratégie', combat: 'Combat', io: '.IO / Survie', party: 'Party Games', gestion: 'Gestion / Économie', puzzle: 'Radio / Réparation / Utile', favoris: 'Mes favoris', musique: 'Musique' },
-        en: { pageTitle: 'Zoltrogame - Online Minigame Site', title: 'Welcome to Zoltrogame!', search: 'Search for a game...', fullscreen: 'Fullscreen', random: 'Random Game', all: 'All', action: 'Action / FPS', course: 'Racing / Driving', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horror', emulateur: 'Emulator', strategie: 'Strategy', combat: 'Combat', io: '.IO / Survival', party: 'Party Games', gestion: 'Management / Economy', puzzle: 'Radio / Repair / Useful', favoris: 'My favorites', musique: 'Music' },
-        es: { pageTitle: 'Zoltrogame - Sitio de minijuegos en línea', title: '¡Bienvenido a Zoltrogame!', search: 'Buscar un juego...', fullscreen: 'Pantalla completa', random: 'Juego aleatorio', all: 'Todos', action: 'Acción / FPS', course: 'Carreras / Conducción', simulation: 'Simulación', sandbox: 'Sandbox', imagination: 'Imaginación', exploration: 'Exploración / Terror', emulateur: 'Emulador', strategie: 'Estrategia', combat: 'Combate', io: '.IO / Supervivencia', party: 'Juegos de fiesta', gestion: 'Gestión / Economía', puzzle: 'Radio / Reparación / Útil', favoris: 'Mis favoritos', musique: 'Música' },
-        de: { pageTitle: 'Zoltrogame - Website für Online-Minispiele', title: 'Willkommen bei Zoltrogame!', search: 'Spiel suchen...', fullscreen: 'Vollbild', random: 'Zufälliges Spiel', all: 'Alle', action: 'Action / FPS', course: 'Rennen / Fahren', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Fantasie', exploration: 'Erdkundung / Horror', emulateur: 'Emulator', strategie: 'Strategie', combat: 'Kampf', io: '.IO / Überleben', party: 'Partyspiele', gestion: 'Management / Wirtschaft', puzzle: 'Radio / Reparatur / Nützlich', favoris: 'Meine Favoriten', musique: 'Musik' },
-        it: { pageTitle: 'Zoltrogame - Sito di minigiochi online', title: 'Benvenuto su Zoltrogame!', search: 'Cerca un gioco...', fullscreen: 'Schermo intero', random: 'Gioco casuale', all: 'Tutti', action: 'Azione / FPS', course: 'Corse / Guida', simulation: 'Simulazione', sandbox: 'Sandbox', imagination: 'Immaginazione', exploration: 'Esplorazione / Horror', emulateur: 'Emulatore', strategie: 'Strategia', combat: 'Combattimento', io: '.IO / Sopravvivenza', party: 'Giochi di gruppo', gestion: 'Gestione / Economia', puzzle: 'Radio / Riparazione / Utile', favoris: 'I miei preferiti', musique: 'Musica' }
+        fr: { pageTitle: 'Zoltrogame - Le site de mini-jeux en ligne', title: 'Bienvenue sur Zoltrogame !', search: 'Rechercher un jeu...', fullscreen: 'Plein Écran', random: 'Jeu Aléatoire', all: 'Tous', action: 'Action / FPS', course: 'Course / Conduite', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horreur', emulateur: 'Émulateur', strategie: 'Stratégie', combat: 'Combat', io: '.IO / Survie', party: 'Party Games', gestion: 'Gestion / Économie', puzzle: 'Radio / Réparation / Utile', favoris: 'Mes favoris', musique: 'Musique' },
+        en: { pageTitle: 'Zoltrogame - Online Minigame Site', title: 'Welcome to Zoltrogame!', search: 'Search for a game...', fullscreen: 'Fullscreen', random: 'Random Game', all: 'All', action: 'Action / FPS', course: 'Racing / Driving', sport: 'Sports', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horror', emulateur: 'Emulator', strategie: 'Strategy', combat: 'Combat', io: '.IO / Survival', party: 'Party Games', gestion: 'Management / Economy', puzzle: 'Radio / Repair / Useful', favoris: 'My favorites', musique: 'Music' },
+        es: { pageTitle: 'Zoltrogame - Sitio de minijuegos en línea', title: '¡Bienvenido a Zoltrogame!', search: 'Buscar un juego...', fullscreen: 'Pantalla completa', random: 'Juego aleatorio', all: 'Todos', action: 'Acción / FPS', course: 'Carreras / Conducción', sport: 'Deportes', simulation: 'Simulación', sandbox: 'Sandbox', imagination: 'Imaginación', exploration: 'Exploración / Terror', emulateur: 'Emulador', strategie: 'Estrategia', combat: 'Combate', io: '.IO / Supervivencia', party: 'Juegos de fiesta', gestion: 'Gestión / Economía', puzzle: 'Radio / Reparación / Útil', favoris: 'Mis favoritos', musique: 'Música' },
+        de: { pageTitle: 'Zoltrogame - Website für Online-Minispiele', title: 'Willkommen bei Zoltrogame!', search: 'Spiel suchen...', fullscreen: 'Vollbild', random: 'Zufälliges Spiel', all: 'Alle', action: 'Action / FPS', course: 'Rennen / Fahren', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Fantasie', exploration: 'Erdkundung / Horror', emulateur: 'Emulator', strategie: 'Strategie', combat: 'Kampf', io: '.IO / Überleben', party: 'Partyspiele', gestion: 'Management / Wirtschaft', puzzle: 'Radio / Reparatur / Nützlich', favoris: 'Meine Favoriten', musique: 'Musik' },
+        it: { pageTitle: 'Zoltrogame - Sito di minigiochi online', title: 'Benvenuto su Zoltrogame!', search: 'Cerca un gioco...', fullscreen: 'Schermo intero', random: 'Gioco casuale', all: 'Tutti', action: 'Azione / FPS', course: 'Corse / Guida', sport: 'Sport', simulation: 'Simulazione', sandbox: 'Sandbox', imagination: 'Immaginazione', exploration: 'Esplorazione / Horror', emulateur: 'Emulatore', strategie: 'Strategia', combat: 'Combattimento', io: '.IO / Sopravvivenza', party: 'Giochi di gruppo', gestion: 'Gestione / Economia', puzzle: 'Radio / Riparazione / Utile', favoris: 'I miei preferiti', musique: 'Musica' }
     };
 
     const uiPhraseRows = {
@@ -2398,6 +2411,7 @@ function openWelcomeAuth(mode) {
             all: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="12" width="7" height="9" rx="1.5"/></svg>',
             action: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>',
             course: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l3-3 4 4 7-8"/><circle cx="18" cy="6" r="2"/><path d="M6 18h12"/></svg>',
+            sport: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2-1 4h-4l-1-4 3-2ZM9 13l-3 2m9-2 3 2M10 17l2 3 2-3M9 9 6.5 7M15 9l2.5-2"/></svg>',
             simulation: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20"/><path d="M6 16V8l6-4 6 4v8"/><path d="M10 16v-4h4v4"/></svg>',
             sandbox: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M6 8V5h12v3M7 8v11h10V8"/><path d="M9 12h6M9 16h6"/></svg>',
             imagination: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 0 6 2 6 5 0 3-2 5-4 7-1.5 1.5-2 4-2 6"/><path d="M12 3c-3 0-6 2-6 5 0 3 2 5 4 7 1.5 1.5 2 4 2 6"/><path d="M9 9h6"/></svg>',
@@ -2957,7 +2971,7 @@ function openWelcomeAuth(mode) {
         if (randomBtn) randomBtn.innerHTML = `${getIconSvg('random')}<span>${text.random}</span>`;
         document.querySelectorAll('#categoryTabs .tab-btn').forEach(button => {
             const key = button.dataset.cat;
-            if (text[key]) button.innerHTML = `${getIconSvg(key === 'all' ? 'all' : key === 'favoris' ? 'favoris' : key === 'musique' ? 'musique' : key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'imagination' ? 'imagination' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : 'globe')}<span>${text[key]}</span>`;
+            if (text[key]) button.innerHTML = `${getIconSvg(key === 'all' ? 'all' : key === 'favoris' ? 'favoris' : key === 'musique' ? 'musique' : key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'sport' ? 'sport' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'imagination' ? 'imagination' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : 'globe')}<span>${text[key]}</span>`;
         });
         document.querySelectorAll('.category-section').forEach(section => {
             const title = section.querySelector('.category-title');
@@ -2965,7 +2979,7 @@ function openWelcomeAuth(mode) {
             const key = section.dataset.category;
             if (title && text[key]) title.textContent = text[key].replace(/^[^\p{L}\p{N}]+/u, '').trim();
             if (icon) {
-                const iconKey = key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : key === 'musik' ? 'musique' : 'globe';
+                const iconKey = key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'sport' ? 'sport' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : key === 'musik' ? 'musique' : 'globe';
                 icon.innerHTML = getIconSvg(iconKey);
             }
         });
@@ -3144,6 +3158,7 @@ function openWelcomeAuth(mode) {
         <button class="tab-btn active" data-cat="all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="12" width="7" height="9" rx="1.5"/></svg><span>Tous</span></button>
         <button class="tab-btn" data-cat="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg><span>Action / FPS</span></button>
         <button class="tab-btn" data-cat="course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l3-3 4 4 7-8"/><circle cx="18" cy="6" r="2"/><path d="M6 18h12"/></svg><span>Course / Conduite</span></button>
+        <button class="tab-btn" data-cat="sport"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2-1 4h-4l-1-4 3-2ZM9 13l-3 2m9-2 3 2M10 17l2 3 2-3M9 9 6.5 7M15 9l2.5-2"/></svg><span>Sport</span></button>
         <button class="tab-btn" data-cat="simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20"/><path d="M6 16V8l6-4 6 4v8"/><path d="M10 16v-4h4v4"/></svg><span>Simulation</span></button>
         <button class="tab-btn" data-cat="sandbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M6 8V5h12v3M7 8v11h10V8"/><path d="M9 12h6M9 16h6"/></svg><span>Sandbox</span></button>
         <button class="tab-btn" data-cat="imagination"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 0 6 2 6 5 0 3-2 5-4 7-1.5 1.5-2 4-2 6"/><path d="M12 3c-3 0-6 2-6 5 0 3 2 5 4 7 1.5 1.5 2 4 2 6"/><path d="M9 9h6"/></svg><span>Imagination</span></button>
@@ -3166,6 +3181,7 @@ function openWelcomeAuth(mode) {
                 <div class="category-line"></div>
                 <span class="category-count" id="count-action">0 jeux</span>
             </div>
+            
             <div class="cards-grid">
 				<a href="https://codenamecpp.github.io/carnage3d/web/carnage3D_wasm.html" class="game-card" data-name="GTA" data-cat="action">
                     <img class="static-img" src="https://i.ytimg.com/vi/7e6PmI090vY/maxresdefault.jpg" alt="GTA" loading="eager" decoding="async">
@@ -3339,6 +3355,11 @@ function openWelcomeAuth(mode) {
                     <img class="game-poster" src="https://spawnfile.io/dev/character-assets/1788887140940-og-image-a92063f7-66aa-4d5d-9fe9-b0c6b64fd101-1788887140939.webp" alt="Smallzero-drift-fest" loading="eager" decoding="async">
                     <div class="game-info"><span>Smallzero-drift-fest</span></div>
                 </a>
+                <a href="https://playgama.com/export/game/moto-x3m?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Moto X3M" data-cat="course">
+                    <img class="static-img" src="https://static.playgama.com/p-img/pg/moto-x3m/big_preview/6863e1c77f624087bae1d217cdf4c240?width=448" alt="Moto X3M" loading="eager" decoding="async">
+                    <video class="gif-img" src="https://static.playgama.com/p-video/236ada3eea264401b7be98a0466cd6ce/orig_length_h320.mp4" muted loop playsinline preload="none"></video>
+                    <div class="game-info"><span>Moto X3M</span></div>
+                </a>
                 <a href="https://marsrallychampionship.com/play" class="game-card" data-name="Mars Rally Championship" data-cat="course">
                     <img class="game-poster" src="https://marsrallychampionship.com/share-image.png" alt="Mars Rally Championship" loading="eager" decoding="async">
                     <div class="game-info"><span>Mars Rally Championship</span></div>
@@ -3394,6 +3415,31 @@ function openWelcomeAuth(mode) {
             </div>
         </div>
 
+        <div class="category-section" data-category="sport">
+            <div class="category-header">
+                <span class="category-icon" data-icon="sport"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2-1 4h-4l-1-4 3-2ZM9 13l-3 2m9-2 3 2M10 17l2 3 2-3M9 9 6.5 7M15 9l2.5-2"/></svg></span>
+                <span class="category-title">Sport</span>
+                <div class="category-line"></div>
+                <span class="category-count" id="count-sport">0 jeux</span>
+            </div>
+            <div class="cards-grid">
+                <a href="https://playgama.com/export/game/basket-random?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Basket Random" data-cat="sport">
+                    <img class="static-img" src="https://static.playgama.com/p-img/pg/basket-random/big_preview/796d7aa5c7c84741ae37cd1ae3da9c77?width=448" alt="Basket Random" loading="eager" decoding="async">
+                    <video class="gif-img" src="https://static.playgama.com/p-video/cbc801637e5c42c88a4ed95bc33c2564/orig_length_h320.mp44" muted loop playsinline preload="none"></video>
+                    <div class="game-info"><span>Basket Random</span></div>
+                </a>
+                <a href="https://playgama.com/export/game/soccer-random?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Soccer Random" data-cat="sport">
+                    <img class="static-img" src="https://static.playgama.com/p-img/pg/soccer-random/big_preview/53068c20fc12431b8162cf97c66ea72c?width=448" alt="Soccer Random" loading="eager" decoding="async">
+                    <video class="gif-img" src="https://static.playgama.com/p-video/7c09a2b122a74ffe9ded17185d5e38a5/orig_length_h320.mp4" muted loop playsinline preload="none"></video>
+                    <div class="game-info"><span>Soccer Random</span></div>
+                </a>
+                <a href="https://pes6.optijuegos.net/" class="game-card" data-name="PES 6" data-cat="sport">
+                    <img class="game-poster" src="https://upload.wikimedia.org/wikipedia/en/0/0f/PES6.jpg" alt="Pro Evolution Soccer 6" loading="eager" decoding="async">
+                    <div class="game-info"><span>PES 6</span></div>
+                </a>
+            </div>
+        </div>
+
         <div class="category-section" data-category="simulation">
             <div class="category-header">
                 <span class="category-icon" data-icon="simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20"/><path d="M6 16V8l6-4 6 4v8"/><path d="M10 16v-4h4v4"/></svg></span>
@@ -3423,10 +3469,6 @@ function openWelcomeAuth(mode) {
 				<a href="https://vibesail.com/" target="_blank" class="game-card" data-name="vibesail" data-cat="simulation">
                     <img class="game-poster" src="https://assets.playdrop.ai/creators/nicolamanzini/apps/vibe_sail/v1.0.2/listing/hero-landscape.png" alt="vibesail" loading="eager" decoding="async">
                     <div class="game-info"><span>vibesail</span></div>
-                </a>
-                <a href="https://pes6.optijuegos.net/" class="game-card" data-name="PES 6" data-cat="simulation">
-                    <img class="game-poster" src="https://upload.wikimedia.org/wikipedia/en/0/0f/PES6.jpg" alt="Pro Evolution Soccer 6" loading="eager" decoding="async">
-                    <div class="game-info"><span>PES 6</span></div>
                 </a>
             </div>
         </div>
@@ -3472,6 +3514,10 @@ function openWelcomeAuth(mode) {
                 <span class="category-count" id="count-exploration">0 jeux</span>
             </div>
             <div class="cards-grid">
+                <a href="https://playgama.com/export/game/the-tall-man?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="The Tall Man" data-cat="exploration">
+                    <img class="game-poster" src="https://static.playgama.com/p-img/pg/the-tall-man/big_preview/cad21af835d348db83f9aace4ccca043?width=448" alt="The Tall Man" loading="eager" decoding="async">
+                    <div class="game-info"><span>The Tall Man</span></div>
+                </a>
                 <a href="https://w8.snokido.com/games/html5/backrooms/index.html" target="_blank" rel="noopener noreferrer" class="game-card" data-name="The Backrooms" data-cat="exploration">
                     <img class="game-poster" src="https://w8.snokido.com/img/large/backrooms.jpg" alt="Capture du jeu Backrooms sur Snokido" loading="eager" decoding="async">
                     <div class="game-info"><span>The Backrooms</span></div>
@@ -3608,6 +3654,11 @@ function openWelcomeAuth(mode) {
                 <span class="category-count" id="count-strategie">0 jeux</span>
             </div>
             <div class="cards-grid">
+                <a href="https://playgama.com/export/game/chess-online-playing?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Chess Online Playing" data-cat="strategie">
+                    <img class="static-img" src="https://static.playgama.com/p-img/pg/chess-online-playing/big-preview/21a2ea2e959c4c59856c90f7e4897dd4?width=448" alt="Chess Online Playing" loading="eager" decoding="async">
+                    <video class="gif-img" src="https://static.playgama.com/p-video/ba4707bca86f43dbba833fcacf1523ea/orig_length_h320.mp4" muted loop playsinline preload="none"></video>
+                    <div class="game-info"><span>Chess Online Playing</span></div>
+                </a>
                 <a href="https://openfront.io/" target="_blank" rel="noopener noreferrer" class="game-card" data-name="OpenFront" data-cat="strategie">
                     <img class="static-img" src="https://igre.games/wp-content/uploads/thumbs/custom/O/Openfront.webp" alt="OpenFront" loading="eager" decoding="async">
                     <img class="gif-img" data-src="https://media.tenor.com/JaVjl1pkm6gAAAAM/openfront-of.gif" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Animation MakeGif" width="400" loading="eager" decoding="async">
@@ -3773,6 +3824,11 @@ function openWelcomeAuth(mode) {
                 <span class="category-count" id="count-gestion">0 jeux</span>
             </div>
             <div class="cards-grid">
+                <a href="https://playgama.com/export/game/dig-the-carrot?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Dig the Carrot" data-cat="gestion">
+                    <img class="static-img" src="https://static.playgama.com/p-img/pg/dig-the-carrot/big_preview/efa9ab337a0b4931abdab17662ddf1d7?width=448" alt="Dig the Carrot" loading="eager" decoding="async">
+                    <video class="gif-img" src="https://static.playgama.com/p-video/4ffceaa00ddb48198e7b4b8b39482a6c/orig_length_h320.mp4" muted loop playsinline preload="none"></video>
+                    <div class="game-info"><span>Dig the Carrot</span></div>
+                </a>
                 <a href="https://richup.io/" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Richup.io" data-cat="gestion">
                     <img class="static-img" src="https://richup.io/og_image.png" alt="Richup.io" loading="eager" decoding="async">
                     <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHZ0ZGsybjZ6azQ2bnlzMXdnMTlha21yMHlnMDdkN2o3OXNpczR2ZiZlcD12MV_naWZzX3NlYXJjaCZjdD1n/NYBVJUGdiJdG8/giphy.webp" alt="Animation MakeGif" width="400" loading="eager" decoding="async">
@@ -5132,6 +5188,7 @@ function openWelcomeAuth(mode) {
     const catLabels = {
         'action': 'Action / FPS',
         'course': 'Course / Conduite',
+        'sport': 'Sport',
         'simulation': 'Simulation',
         'sandbox': 'Sandbox',
         'imagination': 'Imagination',
@@ -5149,7 +5206,7 @@ function openWelcomeAuth(mode) {
     };
 
     function updateCounts() {
-        const categories = ['action', 'course', 'simulation', 'sandbox', 'imagination', 'exploration', 'emulateur', 'io', 'strategie', 'combat', 'io-survie', 'party', 'puzzle', 'rpg', 'gestion', 'musique'];
+        const categories = ['action', 'course', 'sport', 'simulation', 'sandbox', 'imagination', 'exploration', 'emulateur', 'io', 'strategie', 'combat', 'io-survie', 'party', 'puzzle', 'rpg', 'gestion', 'musique'];
         
         categories.forEach(cat => {
             const section = document.querySelector(`.category-section[data-category="${cat}"]`);
