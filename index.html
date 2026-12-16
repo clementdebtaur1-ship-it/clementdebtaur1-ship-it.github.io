@@ -3425,7 +3425,7 @@ function openWelcomeAuth(mode) {
             <div class="cards-grid">
                 <a href="https://playgama.com/export/game/basket-random?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Basket Random" data-cat="sport">
                     <img class="static-img" src="https://static.playgama.com/p-img/pg/basket-random/big_preview/796d7aa5c7c84741ae37cd1ae3da9c77?width=448" alt="Basket Random" loading="eager" decoding="async">
-                    <video class="gif-img" src="https://static.playgama.com/p-video/cbc801637e5c42c88a4ed95bc33c2564/orig_length_h320.mp44" muted loop playsinline preload="none"></video>
+                    <video class="gif-img" src="https://static.playgama.com/p-video/cbc801637e5c42c88a4ed95bc33c2564/orig_length_h320.mp4" muted loop playsinline preload="none"></video>
                     <div class="game-info"><span>Basket Random</span></div>
                 </a>
                 <a href="https://playgama.com/export/game/soccer-random?clid=p_4d173da8-a779-49f0-bc82-a21cc5ac91fe" target="_blank" rel="noopener noreferrer" class="game-card" data-name="Soccer Random" data-cat="sport">
@@ -6149,5 +6149,80 @@ function openWelcomeAuth(mode) {
 })();
 </script>
 
-</body>
+<
+<style>
+/* Aperçus Playgama en MP4 : même placement que les GIF des cartes. */
+.game-card video.gif-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    background: transparent;
+}
+.game-card.gif-ready:hover video.gif-img,
+.game-card.gif-ready:focus-visible video.gif-img {
+    opacity: 1;
+}
+.game-card.gif-ready:hover img.static-img,
+.game-card.gif-ready:focus-visible img.static-img {
+    opacity: 0;
+}
+@media (hover: none) {
+    .game-card video.gif-img { display: none; }
+}
+</style>
+<script>
+/* Les aperçus MP4 se lancent uniquement au survol, sans son. */
+(() => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const setupVideoPreviews = () => {
+        document.querySelectorAll('.game-card video.gif-img').forEach((video) => {
+            const card = video.closest('.game-card');
+            if (!card || video.dataset.previewReady === '1') return;
+            video.dataset.previewReady = '1';
+            video.muted = true;
+            video.defaultMuted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.preload = 'none';
+
+            video.addEventListener('loadeddata', () => {
+                card.classList.add('gif-ready');
+            }, { once: true });
+            video.addEventListener('error', () => {
+                card.classList.remove('gif-ready');
+            });
+
+            const startPreview = () => {
+                if (!canHover.matches || video.readyState === 0) return;
+                const playback = video.play();
+                if (playback && typeof playback.catch === 'function') {
+                    playback.catch(() => card.classList.remove('gif-ready'));
+                }
+            };
+            const stopPreview = () => {
+                video.pause();
+                try { video.currentTime = 0; } catch (_) {}
+            };
+
+            card.addEventListener('mouseenter', startPreview);
+            card.addEventListener('mouseleave', stopPreview);
+            card.addEventListener('focus', startPreview);
+            card.addEventListener('blur', stopPreview);
+        });
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupVideoPreviews, { once: true });
+    } else {
+        setupVideoPreviews();
+    }
+})();
+</script>
+
+/body>
 </html>
