@@ -6199,10 +6199,15 @@ function openWelcomeAuth(mode) {
             });
 
             const startPreview = () => {
-                if (!canHover.matches || video.readyState === 0) return;
+                if (!canHover.matches) return;
+                // Avec preload=none, readyState vaut 0 avant le premier survol.
+                // Il faut demander la lecture pour déclencher le chargement du MP4.
                 const playback = video.play();
                 if (playback && typeof playback.catch === 'function') {
-                    playback.catch(() => card.classList.remove('gif-ready'));
+                    playback.catch((error) => {
+                        console.warn('Aperçu MP4 impossible à lire :', video.currentSrc || video.src, error);
+                        card.classList.remove('gif-ready');
+                    });
                 }
             };
             const stopPreview = () => {
