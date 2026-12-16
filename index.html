@@ -6229,5 +6229,21 @@ function openWelcomeAuth(mode) {
 })();
 </script>
 
-/body>
+<script>
+document.addEventListener("click", function(event) {
+    const game = event.target.closest("[data-name]");
+
+    if (!game) return;
+
+    const name = game.dataset.name;
+
+    if (typeof gtag === "function") {
+        gtag("event", "game_click", {
+            game_name: name
+        });
+    }
+});
+</script>
+
+</body>
 </html>
