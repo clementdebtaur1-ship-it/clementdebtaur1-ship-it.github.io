@@ -25,6 +25,15 @@
    class="leetchi-button">
     Soutenir Zoltrogame
 </a>
+<a href="https://discord.gg/udGY45qD"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="discord-button" aria-label="Rejoindre le serveur Discord">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M19.7 5.3A18.2 18.2 0 0 0 15.2 4l-.6 1.2a16.7 16.7 0 0 0-5.2 0L8.8 4a18.2 18.2 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18.4 18.4 0 0 0 5.5 2.8l1.2-2a11.8 11.8 0 0 1-1.9-.9l.5-.4a13.2 13.2 0 0 0 11.2 0l.5.4a11.8 11.8 0 0 1-1.9.9l1.2 2a18.4 18.4 0 0 0 5.5-2.8c.5-4.8-.8-8.8-3.2-12.4ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/>
+    </svg>
+    <span>Discord</span>
+</a>
 <!-- Bouton Espace Retour en haut à gauche -->
 <button class="feedback-button" onclick="openFeedbackModal()">
     Proposer un jeu / Bug / Réclamation
@@ -174,6 +183,38 @@
     -webkit-backdrop-filter: blur(10px);
     box-shadow: none;
     transition: all 0.2s ease;
+}
+
+
+.discord-button {
+    position: fixed;
+    top: 15px;
+    right: 155px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: rgba(88, 101, 242, 0.16);
+    color: #c9ceff;
+    border: 1px solid rgba(114, 126, 255, 0.3);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.discord-button svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.discord-button:hover {
+    transform: translateY(-1px);
+    background: rgba(88, 101, 242, 0.3);
+    border-color: rgba(145, 153, 255, 0.65);
+}
+@media (max-width: 600px) {
+    .discord-button { top: 54px; right: 15px; }
 }
 
 .leetchi-button:hover {
