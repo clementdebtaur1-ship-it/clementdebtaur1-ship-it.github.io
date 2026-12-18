@@ -1045,6 +1045,12 @@
             object-fit: cover;
         }
 
+        .auth-divider { display:flex; align-items:center; gap:12px; margin:14px 0; color:var(--text-muted); font-size:.8rem; }
+        .auth-divider::before,.auth-divider::after { content:""; height:1px; flex:1; background:var(--border); }
+        .auth-google-button { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:12px; border:1px solid rgba(148,163,184,.22); border-radius:10px; background:#fff; color:#202124; font:600 .95rem Arial,sans-serif; cursor:pointer; }
+        .auth-google-icon { width:20px; height:20px; flex:0 0 20px; display:block; }
+        .auth-google-button:hover { background:#f1f3f4; border-color:rgba(60,64,67,.28); box-shadow:0 1px 3px rgba(60,64,67,.16); }
+        .auth-google-button:focus-visible { outline:3px solid rgba(66,133,244,.28); outline-offset:2px; }
         .auth-overlay {
             position: fixed;
             inset: 0;
@@ -1905,6 +1911,7 @@ body.cloak-open{overflow:hidden!important}
 </head>
 <body>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     const siteTranslations = {
         fr: { pageTitle: 'Zoltrogame - Le site de mini-jeux en ligne', title: 'Bienvenue sur Zoltrogame !', search: 'Rechercher un jeu...', fullscreen: 'Plein Écran', random: 'Jeu Aléatoire', all: 'Tous', action: 'Action / FPS', course: 'Course / Conduite', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horreur', emulateur: 'Émulateur', strategie: 'Stratégie', combat: 'Combat', io: '.IO / Survie', party: 'Party Games', gestion: 'Gestion / Économie', puzzle: 'Radio / Réparation / Utile', favoris: 'Mes favoris', musique: 'Musique' },
@@ -2638,6 +2645,7 @@ function openWelcomeAuth(mode) {
     function logoutFromAccount() {
         if (!window.confirm(window.translateZoltroUiText('Tu veux te déconnecter ?'))) return;
         closeAccountModal();
+        if (zoltroSupabase) zoltroSupabase.auth.signOut().catch(error => console.error('Déconnexion Supabase:', error));
         clearCurrentUser();
         syncUserData();
     }
@@ -2701,6 +2709,51 @@ function openWelcomeAuth(mode) {
         }
     }
 
+    // Supabase : authentification centralisée ZoltroGame.
+    const ZOLTRO_SUPABASE_URL = 'https://cgwiejwryawfizfklnwn.supabase.co';
+    const ZOLTRO_SUPABASE_KEY = 'sb_publishable_f-Irlxtp9F56P4b6X3c57w_uBo_F2lA';
+    const zoltroSupabase = window.supabase?.createClient
+        ? window.supabase.createClient(ZOLTRO_SUPABASE_URL, ZOLTRO_SUPABASE_KEY)
+        : null;
+    const ZOLTRO_USERNAME_DOMAIN = 'users.zoltrogame.com';
+
+    function usernameToAuthEmail(username) {
+        const normalized = String(username || '').trim().toLowerCase();
+        if (!/^[a-z0-9._-]{3,24}$/.test(normalized)) {
+            throw new Error('Le pseudo doit contenir 3 à 24 caractères : lettres, chiffres, point, tiret ou _.');
+        }
+        return `${normalized}@${ZOLTRO_USERNAME_DOMAIN}`;
+    }
+
+    function supabaseUserToLocal(user) {
+        const meta = user.user_metadata || {};
+        const name = meta.username || meta.full_name || meta.name || (user.email || '').split('@')[0] || 'Joueur';
+        return {
+            id: user.id,
+            name,
+            username: meta.username || name,
+            email: meta.contact_email || (user.email && !user.email.endsWith(`@${ZOLTRO_USERNAME_DOMAIN}`) ? user.email : ''),
+            notifications: Boolean(meta.notifications),
+            avatar: meta.avatar || PROFILE_AVATARS[0].id,
+            bio: meta.bio || '',
+            createdAt: user.created_at || new Date().toISOString(),
+            provider: user.app_metadata?.provider || 'email'
+        };
+    }
+
+    async function finishSupabaseLogin(user, successText) {
+        if (!user) throw new Error('Supabase n’a pas retourné de compte connecté.');
+        const localUser = supabaseUserToLocal(user);
+        setCurrentUser(localUser);
+        syncUserData();
+        const message = document.getElementById('authMessage');
+        if (message) {
+            message.textContent = successText || `Bienvenue ${localUser.name} !`;
+            message.className = 'auth-message success';
+        }
+        setTimeout(() => closeAuthModal(true), 700);
+    }
+
     async function handleAuthSubmit(event) {
         event.preventDefault();
         const mode = document.querySelector('.auth-tab.active')?.dataset.mode || 'login';
@@ -2708,120 +2761,128 @@ function openWelcomeAuth(mode) {
         const emailInput = document.getElementById('authEmail');
         const passwordInput = document.getElementById('authPassword');
         const message = document.getElementById('authMessage');
-
-        const email = String(emailInput.value || '').trim().toLowerCase();
-        const password = String(passwordInput.value || '');
+        const email = String(emailInput?.value || '').trim().toLowerCase();
+        const password = String(passwordInput?.value || '');
         const name = String(nameInput?.value || '').trim();
-        const wantsNotifications = document.getElementById('authNotifications').checked;
+        const wantsNotifications = Boolean(document.getElementById('authNotifications')?.checked);
 
-        if (!name || !password) {
-            if (message) {
-                message.textContent = 'Pseudo et mot de passe requis.';
-                message.className = 'auth-message error';
-            }
+        const showMessage = (text, type='error') => {
+            if (message) { message.textContent = text; message.className = `auth-message ${type}`; }
+        };
+
+        if (!zoltroSupabase) {
+            showMessage('Le service de connexion ne se charge pas. Actualise la page puis réessaie.');
             return;
         }
-
+        if (!name || !password) { showMessage('Pseudo et mot de passe requis.'); return; }
         if (mode === 'register' && wantsNotifications && !email) {
-            if (message) {
-                message.textContent = 'Ajoute ton email pour recevoir les nouveautés.';
-                message.className = 'auth-message error';
-            }
+            showMessage('Ajoute ton email pour recevoir les nouveautés.');
             return;
         }
+        if (password.length < 6) { showMessage('Le mot de passe doit contenir au moins 6 caractères.'); return; }
 
-        if (message) {
-            message.textContent = mode === 'register' ? 'Création du compte…' : 'Connexion…';
-            message.className = 'auth-message';
-        }
-
+        showMessage(mode === 'register' ? 'Création du compte…' : 'Connexion…', 'info');
         try {
+            const authEmail = usernameToAuthEmail(name);
             if (mode === 'register') {
-                const accounts = getAccounts();
-                const usernameKey = name.toLowerCase();
-                const usernameExists = Object.values(accounts).some(account =>
-                    account && String(account.username || account.name || '').trim().toLowerCase() === usernameKey
-                );
-                if (usernameExists) {
-                    throw new Error('Ce pseudo est déjà utilisé.');
-                }
-                const emailExists = email && Object.values(accounts).some(account =>
-                    account && String(account.email || '').trim().toLowerCase() === email
-                );
-                if (emailExists) {
-                    throw new Error('Cette adresse e-mail est déjà utilisée.');
-                }
-                const hashed = await hashPassword(password);
-                const id = `user_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-                const createdAt = new Date().toISOString();
-                const key = `username:${usernameKey}`;
-                accounts[key] = {
-                    id,
-                    name,
-                    username: name,
-                    email,
-                    notifications: wantsNotifications,
-                    avatar: PROFILE_AVATARS[0].id,
-                    bio: '',
-                    createdAt,
-                    passwordHash: hashed
-                };
-                saveAccounts(accounts);
-                setCurrentUser({
-                    id,
-                    name,
-                    username: name,
-                    email,
-                    notifications: wantsNotifications,
-                    avatar: PROFILE_AVATARS[0].id,
-                    bio: '',
-                    createdAt
+                const { data, error } = await zoltroSupabase.auth.signUp({
+                    email: authEmail,
+                    password,
+                    options: { data: {
+                        username: name,
+                        contact_email: email,
+                        notifications: wantsNotifications,
+                        avatar: PROFILE_AVATARS[0].id,
+                        bio: ''
+                    }}
                 });
-                if (message) {
-                    message.textContent = `Bienvenue ${name} ! Ton compte a bien été créé.`;
-                    message.className = 'auth-message success';
+                if (error) throw error;
+                if (!data.session || !data.user) {
+                    throw new Error('Compte créé, mais une confirmation est encore demandée dans Supabase. Vérifie que Confirm email est désactivé.');
                 }
-                syncUserData();
-                setTimeout(() => closeAuthModal(true), 800);
+                await finishSupabaseLogin(data.user, `Bienvenue ${name} ! Ton compte ZoltroGame est créé.`);
                 return;
             }
 
+            // Migration des anciens comptes : on vérifie d'abord le mot de passe
+            // dans le stockage local de cet appareil, puis on crée le compte Supabase.
             const accounts = getAccounts();
             const usernameKey = name.toLowerCase();
-            const user = accounts[`username:${usernameKey}`]
+            const legacyUser = accounts[`username:${usernameKey}`]
                 || Object.values(accounts).find(account =>
                     account && String(account.username || account.name || '').trim().toLowerCase() === usernameKey
                 )
                 || accounts[usernameKey];
-            if (!user) {
-                throw new Error('Aucun compte trouvé pour ce pseudo.');
+
+            if (legacyUser) {
+                const legacyHash = await hashPassword(password);
+                if (legacyHash !== legacyUser.passwordHash) throw new Error('Mot de passe incorrect.');
+                const { data: created, error: createError } = await zoltroSupabase.auth.signUp({
+                    email: authEmail,
+                    password,
+                    options: { data: {
+                        username: legacyUser.username || legacyUser.name || name,
+                        contact_email: legacyUser.email || '',
+                        notifications: Boolean(legacyUser.notifications),
+                        avatar: legacyUser.avatar || PROFILE_AVATARS[0].id,
+                        bio: legacyUser.bio || '',
+                        legacy_migrated: true
+                    }}
+                });
+                if (!createError && created.user && created.session) {
+                    await finishSupabaseLogin(created.user, `Ancien compte ${name} transféré avec succès !`);
+                    return;
+                }
+                // Si le compte Supabase existe déjà, on tente simplement la connexion.
+                if (createError && !/already registered|already exists|user exists/i.test(createError.message || '')) {
+                    throw createError;
+                }
             }
-            const hashed = await hashPassword(password);
-            if (hashed !== user.passwordHash) {
-                throw new Error('Mot de passe incorrect.');
+
+            const { data, error } = await zoltroSupabase.auth.signInWithPassword({ email: authEmail, password });
+            if (error) {
+                if (legacyUser) throw new Error('Ancien compte reconnu, mais le transfert Supabase a échoué. Vérifie Confirm email dans Supabase et réessaie.');
+                throw new Error('Pseudo ou mot de passe incorrect.');
             }
-            setCurrentUser({
-                id: user.id,
-                name: user.name,
-                username: user.username || user.name,
-                email: user.email || '',
-                notifications: Boolean(user.notifications),
-                avatar: user.avatar || PROFILE_AVATARS[0].id,
-                bio: user.bio || '',
-                createdAt: user.createdAt || ''
-            });
-            if (message) {
-                message.textContent = `Bon retour ${user.name} !`;
-                message.className = 'auth-message success';
-            }
-            syncUserData();
-            setTimeout(() => closeAuthModal(true), 700);
+            await finishSupabaseLogin(data.user, `Bon retour ${data.user.user_metadata?.username || name} !`);
         } catch (error) {
-            if (message) {
-                message.textContent = error.message || 'Une erreur est survenue.';
-                message.className = 'auth-message error';
-            }
+            showMessage(error.message || 'Une erreur est survenue.');
         }
+    }
+
+    async function signInWithGoogle() {
+        const message = document.getElementById('authMessage');
+        if (!zoltroSupabase) {
+            if (message) { message.textContent = 'Le service de connexion ne se charge pas.'; message.className = 'auth-message error'; }
+            return;
+        }
+        if (message) { message.textContent = 'Redirection vers Google…'; message.className = 'auth-message info'; }
+        const { error } = await zoltroSupabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error && message) { message.textContent = error.message; message.className = 'auth-message error'; }
+    }
+
+    function initSupabaseSession() {
+        if (!zoltroSupabase) return;
+        zoltroSupabase.auth.getSession().then(({ data }) => {
+            const user = data?.session?.user;
+            if (user) {
+                setCurrentUser(supabaseUserToLocal(user));
+                syncUserData();
+            }
+        }).catch(error => console.error('Supabase session:', error));
+        zoltroSupabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN' && session?.user) {
+                setCurrentUser(supabaseUserToLocal(session.user));
+                syncUserData();
+            } else if (event === 'SIGNED_OUT') {
+                localStorage.removeItem(STORAGE_KEYS.session);
+                updateAccountButton();
+                syncUserData();
+            }
+        });
     }
 
     function getFavoriteKey(name) {
@@ -2992,6 +3053,8 @@ function openWelcomeAuth(mode) {
     function bindAuthUI() {
         const authForm = document.getElementById('authForm');
         if (authForm) authForm.addEventListener('submit', handleAuthSubmit);
+        const googleButton = document.getElementById('authGoogleBtn');
+        if (googleButton) googleButton.addEventListener('click', signInWithGoogle);
 
         document.querySelectorAll('.auth-tab').forEach(tab => {
             tab.addEventListener('click', () => openAuthModal(tab.dataset.mode || 'login'));
@@ -3017,6 +3080,7 @@ function openWelcomeAuth(mode) {
         populateLanguageSwitcher();
         applySiteLanguage(allLanguageCodes.includes(initialLanguage) ? initialLanguage : 'fr');
         bindAuthUI();
+    initSupabaseSession();
         updateAccountButton();
         syncUserData();
         showAccountWelcome();
@@ -3118,6 +3182,16 @@ function openWelcomeAuth(mode) {
             </div>
             <button type="submit" class="auth-submit" id="authSubmitBtn">Se connecter</button>
         </form>
+        <div class="auth-divider"><span>ou</span></div>
+        <button type="button" class="auth-google-button" id="authGoogleBtn">
+            <svg class="auth-google-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.64 5.93c4.46-4.12 7.14-10.18 7.14-17.58z"/>
+                <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19z" transform="translate(0 4)"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.87l-7.64-5.93c-2.13 1.43-4.87 2.27-8.27 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Continuer avec Google</span>
+        </button>
         <div id="authMessage" class="auth-message" aria-live="polite"></div>
     </div>
 </div>
