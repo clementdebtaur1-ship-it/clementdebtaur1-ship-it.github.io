@@ -2997,6 +2997,137 @@ function openWelcomeAuth(mode) {
         return user && user.id ? `zoltro_user_playlists_${user.id}` : 'zoltro_guest_playlists';
     }
 
+    // Synchronisation cloud des favoris et playlists par compte Supabase.
+    // Le localStorage reste un cache et une source de migration pour les anciennes données.
+    const ZOLTRO_CLOUD_TABLE = 'zoltro_user_data';
+    const zoltroCloudLoadPromises = new Map();
+    let zoltroCloudSaveQueue = Promise.resolve();
+
+    function getCloudMigrationKey(userId) {
+        return `zoltro_cloud_migrated_${userId}`;
+    }
+
+    function getLocalFavoriteSlugs(userId) {
+        const prefix = `zoltro-favorite-user-${userId}-`;
+        const favorites = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(prefix) && localStorage.getItem(key) === '1') {
+                favorites.push(key.slice(prefix.length));
+            }
+        }
+        return [...new Set(favorites)];
+    }
+
+    function mergePlaylistData(remotePlaylists, localPlaylists) {
+        const merged = {};
+        const names = new Set([
+            ...Object.keys(remotePlaylists || {}),
+            ...Object.keys(localPlaylists || {})
+        ]);
+        names.forEach(name => {
+            const remoteTracks = Array.isArray(remotePlaylists?.[name]) ? remotePlaylists[name] : [];
+            const localTracks = Array.isArray(localPlaylists?.[name]) ? localPlaylists[name] : [];
+            const byId = new Map();
+            [...remoteTracks, ...localTracks].forEach(track => {
+                if (track && track.id) byId.set(String(track.id), track);
+            });
+            merged[name] = [...byId.values()];
+        });
+        return merged;
+    }
+
+    function applyCloudFavorites(userId, favorites) {
+        const selected = new Set(Array.isArray(favorites) ? favorites : []);
+        document.querySelectorAll('.game-card, .music-card').forEach(card => {
+            const slug = slugify(card.dataset.name || card.id);
+            const key = `zoltro-favorite-user-${userId}-${slug}`;
+            if (selected.has(slug)) localStorage.setItem(key, '1');
+            else localStorage.removeItem(key);
+        });
+    }
+
+    async function persistCloudUserData() {
+        const user = getCurrentUser();
+        if (!user?.id || !zoltroSupabase) return;
+        const userId = user.id;
+        const pendingLoad = zoltroCloudLoadPromises.get(userId);
+        if (pendingLoad) await pendingLoad;
+
+        const payload = {
+            user_id: userId,
+            favorites: getLocalFavoriteSlugs(userId),
+            playlists: customPlaylists || {},
+            updated_at: new Date().toISOString()
+        };
+        zoltroCloudSaveQueue = zoltroCloudSaveQueue.then(async () => {
+            const { error } = await zoltroSupabase
+                .from(ZOLTRO_CLOUD_TABLE)
+                .upsert(payload, { onConflict: 'user_id' });
+            if (error) throw error;
+        });
+        return zoltroCloudSaveQueue;
+    }
+
+    async function loadCloudUserData(user) {
+        if (!user?.id || !zoltroSupabase) return;
+        const userId = user.id;
+        if (zoltroCloudLoadPromises.has(userId)) return zoltroCloudLoadPromises.get(userId);
+
+        const loadPromise = (async () => {
+            const localKey = `zoltro_user_playlists_${userId}`;
+            const localUserName = String(user.username || user.name || '').trim().toLowerCase();
+            const legacyAccount = Object.values(getAccounts()).find(account =>
+                account && String(account.username || account.name || '').trim().toLowerCase() === localUserName
+            );
+            const legacyId = legacyAccount?.id && legacyAccount.id !== userId ? legacyAccount.id : null;
+            const currentLocalPlaylists = safeParse(localStorage.getItem(localKey), {});
+            const legacyLocalPlaylists = legacyId
+                ? safeParse(localStorage.getItem(`zoltro_user_playlists_${legacyId}`), {})
+                : {};
+            const localPlaylists = mergePlaylistData(currentLocalPlaylists, legacyLocalPlaylists);
+            const localFavorites = [...new Set([
+                ...getLocalFavoriteSlugs(userId),
+                ...(legacyId ? getLocalFavoriteSlugs(legacyId) : [])
+            ])];
+            const { data, error } = await zoltroSupabase
+                .from(ZOLTRO_CLOUD_TABLE)
+                .select('favorites, playlists')
+                .eq('user_id', userId)
+                .maybeSingle();
+            if (error) throw error;
+
+            let favorites = Array.isArray(data?.favorites) ? data.favorites : [];
+            let playlists = data?.playlists && typeof data.playlists === 'object' ? data.playlists : {};
+            const migrationKey = getCloudMigrationKey(userId);
+            const needsMigration = localStorage.getItem(migrationKey) !== '1';
+
+            if (needsMigration) {
+                favorites = [...new Set([...favorites, ...localFavorites])];
+                playlists = mergePlaylistData(playlists, localPlaylists);
+                const { error: saveError } = await zoltroSupabase
+                    .from(ZOLTRO_CLOUD_TABLE)
+                    .upsert({ user_id: userId, favorites, playlists, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+                if (saveError) throw saveError;
+                localStorage.setItem(migrationKey, '1');
+            }
+
+            customPlaylists = playlists;
+            localStorage.setItem(localKey, JSON.stringify(customPlaylists));
+            applyCloudFavorites(userId, favorites);
+            renderUserPlaylists();
+            injectLikes();
+            updateAccountButton();
+        })();
+
+        zoltroCloudLoadPromises.set(userId, loadPromise);
+        try {
+            await loadPromise;
+        } finally {
+            zoltroCloudLoadPromises.delete(userId);
+        }
+    }
+
     function syncUserData() {
         const user = getCurrentUser();
         const key = getCurrentUserPlaylistsKey();
@@ -3004,12 +3135,23 @@ function openWelcomeAuth(mode) {
         renderUserPlaylists();
         injectLikes();
         updateAccountButton();
+        if (user?.id && zoltroSupabase) {
+            loadCloudUserData(user).catch(error => {
+                console.error('Synchronisation ZoltroGame impossible :', error);
+                const message = document.getElementById('accountProfileMessage');
+                if (message) {
+                    message.textContent = 'Synchronisation cloud indisponible. Tes données locales sont conservées.';
+                    message.className = 'account-message error';
+                }
+            });
+        }
     }
 
     function saveCurrentPlaylists() {
         localStorage.setItem(getCurrentUserPlaylistsKey(), JSON.stringify(customPlaylists));
         renderUserPlaylists();
         refreshMusicTracks();
+        persistCloudUserData().catch(error => console.error('Enregistrement des playlists impossible :', error));
     }
 
     const allLanguageCodes = ['fr','en','es','de','it'];
@@ -5762,6 +5904,7 @@ function openWelcomeAuth(mode) {
                 const nowLiked = localStorage.getItem(targetKey) !== '1';
                 if (nowLiked) localStorage.setItem(targetKey, '1');
                 else localStorage.removeItem(targetKey);
+                persistCloudUserData().catch(error => console.error('Synchronisation du favori impossible :', error));
                 btn.classList.toggle('liked', nowLiked);
                 btn.textContent = nowLiked ? '♥' : '♡';
                 btn.title = nowLiked ? 'Retirer des favoris' : 'Ajouter aux favoris';
