@@ -1949,6 +1949,41 @@ body.cloak-open{overflow:hidden!important}
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 </style>
+
+<style id="zoltro-favorite-heart-fix">
+/* Restaure le cœur des favoris sur les vignettes de jeux */
+.game-card > .like-btn {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    left: auto !important;
+    z-index: 50 !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 50% !important;
+    background: rgba(10,10,18,.88) !important;
+    color: #fff !important;
+    font-size: 24px !important;
+    line-height: 1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4) !important;
+}
+.game-card > .like-btn.liked {
+    color: #ff4f8b !important;
+    background: rgba(255,79,139,.18) !important;
+    border-color: #ff4f8b !important;
+}
+.game-card > .like-btn:hover { transform: scale(1.12) !important; }
+</style>
+
 </head>
 <body>
 
