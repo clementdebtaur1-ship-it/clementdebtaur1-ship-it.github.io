@@ -1330,21 +1330,6 @@
             box-shadow: 0 0 0 2px rgba(94, 231, 255, 0.12);
         }
 
-        .account-notifications-toggle {
-            display: flex !important;
-            align-items: flex-start;
-            gap: 9px !important;
-            line-height: 1.4;
-        }
-
-        .account-notifications-toggle input {
-            flex: 0 0 auto;
-            width: 16px;
-            height: 16px;
-            margin-top: 2px;
-            accent-color: var(--accent);
-        }
-
         .account-profile-actions,
         .account-footer {
             display: flex;
@@ -1385,6 +1370,77 @@
             font-weight: 700;
             cursor: pointer;
         }
+
+        .account-admin-panel {
+            margin-top: 16px;
+            padding: 17px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+        .account-admin-panel[hidden],
+        .account-admin-controls[hidden] { display: none !important; }
+        .account-admin-panel h3 {
+            margin-bottom: 7px;
+            color: var(--text-strong);
+            font-family: 'Orbitron', monospace;
+            font-size: .85rem;
+        }
+        .account-admin-role, .account-admin-help {
+            color: var(--text-muted);
+            font-size: .82rem;
+            line-height: 1.45;
+        }
+        .account-admin-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 13px;
+        }
+        .account-admin-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 11px;
+            border: 1px solid rgba(148, 163, 184, .2);
+            border-radius: 9px;
+            background: rgba(7, 10, 16, .8);
+            color: var(--text-strong);
+            font: inherit;
+        }
+        .account-admin-form button, .account-admin-remove {
+            padding: 9px 12px;
+            border: 1px solid rgba(148, 163, 184, .2);
+            border-radius: 9px;
+            background: rgba(255,255,255,.05);
+            color: var(--text-strong);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .account-admin-form button:hover, .account-admin-remove:hover {
+            border-color: var(--accent);
+        }
+        .account-admin-list {
+            display: grid;
+            gap: 7px;
+            margin: 13px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .account-admin-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 10px;
+            border: 1px solid rgba(148,163,184,.12);
+            border-radius: 9px;
+            color: var(--text-strong);
+            font-size: .85rem;
+        }
+        .account-admin-list small { color: var(--text-muted); }
+        .account-admin-remove { padding: 6px 9px; color: #ffb8d1; border-color: rgba(255,126,168,.24); }
+        .account-admin-message { min-height: 17px; margin-top: 8px; color: #7ef7cf; font-size: .8rem; }
+        .account-admin-message.error { color: #ff7ea8; }
 
         .auth-panel {
             position: relative;
@@ -1920,21 +1976,6 @@ body.cloak-open{overflow:hidden!important}
             font-size: 0.9rem;
             cursor: pointer;
         }
-        .auth-notifications {
-            flex-direction: row;
-            align-items: flex-start;
-            gap: 9px;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            line-height: 1.4;
-        }
-        .auth-notifications input {
-            width: 16px;
-            height: 16px;
-            flex: 0 0 16px;
-            margin-top: 2px;
-            accent-color: var(--accent);
-        }
 </style>
 <style>
 /* Les animations restent en chargement différé, sans masquer définitivement un GIF en erreur. */
@@ -2062,7 +2103,6 @@ body.cloak-open{overflow:hidden!important}
         'Dragon':['Dragon','Dragón','Drache','Drago'],
         'Fantôme':['Ghost','Fantasma','Geist','Fantasma'],
         'Astronaute':['Astronaut','Astronauta','Astronaut','Astronauta'],
-        'Me prévenir quand de nouveaux jeux arrivent.':['Notify me when new games are added.','Avisarme cuando se añadan nuevos juegos.','Mich benachrichtigen, wenn neue Spiele hinzugefügt werden.','Avvisami quando vengono aggiunti nuovi giochi.'],
         'Pas encore de bio.':['No bio yet.','Sin biografía todavía.','Noch keine Bio.','Ancora nessuna bio.'],
         'Quelques mots sur toi…':['A few words about you…','Unas palabras sobre ti…','Ein paar Worte über dich…','Qualche parola su di te…'],
         'Enregistrer':['Save','Guardar','Speichern','Salva'],
@@ -2078,8 +2118,6 @@ body.cloak-open{overflow:hidden!important}
         'Ton profil a bien été mis à jour.':['Your profile has been updated.','Tu perfil se ha actualizado.','Dein Profil wurde aktualisiert.','Il tuo profilo è stato aggiornato.'],
         'Pseudo':['Username','Nombre de usuario','Benutzername','Nome utente'],
         'Choisis un pseudo':['Choose a username','Elige un nombre de usuario','Wähle einen Benutzernamen','Scegli un nome utente'],
-        'Email pour les nouveautés (facultatif)':['Email for updates (optional)','Correo para novedades (opcional)','E-Mail für Neuigkeiten (optional)','Email per le novità (facoltativa)'],
-        'M’envoyer un email quand de nouveaux jeux arrivent.':['Email me when new games are added.','Enviarme un correo cuando se añadan juegos.','Mich per E-Mail informieren, wenn neue Spiele hinzugefügt werden.','Inviami un’email quando vengono aggiunti nuovi giochi.'],
         'Mot de passe':['Password','Contraseña','Passwort','Password'],
         'Compte requis':['Account required','Se requiere una cuenta','Konto erforderlich','Account richiesto'],
         'Les signalements sont réservés aux membres. Connecte-toi ou crée un compte pour continuer.':['Feedback is available to members. Log in or create an account to continue.','Los comentarios están reservados a los miembros. Inicia sesión o crea una cuenta para continuar.','Feedback ist Mitgliedern vorbehalten. Melde dich an oder erstelle ein Konto.','Le segnalazioni sono riservate ai membri. Accedi o crea un account per continuare.'],
@@ -2266,7 +2304,6 @@ body.cloak-open{overflow:hidden!important}
         'Ce pseudo est déjà utilisé.':['This username is already taken.','Este nombre de usuario ya está en uso.','Dieser Benutzername ist bereits vergeben.','Questo nome utente è già in uso.'],
         'Aucun compte trouvé pour ce pseudo.':['No account found for this username.','No se encontró ninguna cuenta con este nombre de usuario.','Kein Konto mit diesem Benutzernamen gefunden.','Nessun account trovato per questo nome utente.'],
         'Mot de passe incorrect.':['Incorrect password.','Contraseña incorrecta.','Falsches Passwort.','Password errata.'],
-        'Ajoute ton email pour recevoir les nouveautés.':['Add your email to receive updates.','Añade tu correo para recibir novedades.','Gib deine E-Mail-Adresse ein, um Neuigkeiten zu erhalten.','Aggiungi la tua email per ricevere le novità.'],
         'Création du compte…':['Creating account…','Creando la cuenta…','Konto wird erstellt…','Creazione account…'],
         'Connexion…':['Logging in…','Iniciando sesión…','Anmeldung läuft…','Accesso in corso…'],
         'Tu veux te déconnecter ?':['Do you want to log out?','¿Quieres cerrar sesión?','Möchtest du dich abmelden?','Vuoi uscire?'],
@@ -2645,13 +2682,11 @@ function openWelcomeAuth(mode) {
         document.getElementById('accountEditName').value = name;
         document.getElementById('accountEditEmail').value = user.email || '';
         document.getElementById('accountEditBio').value = user.bio || account.bio || '';
-        document.getElementById('accountEditNotifications').checked = typeof user.notifications === 'boolean'
-            ? user.notifications
-            : Boolean(account.notifications);
         renderAccountAvatarChoices(avatar.id);
         document.getElementById('accountProfileMessage').textContent = '';
         document.getElementById('accountProfileMessage').className = 'account-message';
         toggleAccountEditor(false);
+        loadZoltroAdminPanel(user).catch(error => console.warn('Espace administrateur :', error));
     }
 
     function openAccountModal() {
@@ -2701,9 +2736,12 @@ function openWelcomeAuth(mode) {
         const name = document.getElementById('accountEditName').value.trim();
         const email = document.getElementById('accountEditEmail').value.trim().toLowerCase();
         const bio = document.getElementById('accountEditBio').value.trim();
-        const notifications = document.getElementById('accountEditNotifications').checked;
         if (!name) {
             showProfileMessage('Le pseudo ne peut pas être vide.', 'error');
+            return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showProfileMessage('Entre une adresse e-mail valide.', 'error');
             return;
         }
         try {
@@ -2713,15 +2751,6 @@ function openWelcomeAuth(mode) {
             showProfileMessage(error.message, 'error');
             return;
         }
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showProfileMessage('Entre une adresse e-mail valide.', 'error');
-            return;
-        }
-        if (notifications && !email) {
-            showProfileMessage('Ajoute une adresse e-mail pour recevoir les nouveautés.', 'error');
-            return;
-        }
-
         const accounts = getAccounts();
         const cachedUsername = String(cachedUser.username || cachedUser.name || '').trim().toLowerCase();
         const usernameChanged = name.toLowerCase() !== cachedUsername;
@@ -2764,7 +2793,6 @@ function openWelcomeAuth(mode) {
                     username: name,
                     full_name: name,
                     contact_email: email,
-                    notifications,
                     bio,
                     avatar: selectedAccountAvatar
                 }
@@ -2787,18 +2815,12 @@ function openWelcomeAuth(mode) {
                 email,
                 bio,
                 avatar: selectedAccountAvatar,
-                notifications,
                 createdAt: savedUser.createdAt || cachedUser.createdAt
             };
             try { saveAccounts(accounts); } catch (localError) { console.warn('Copie locale du profil non enregistrée :', localError); }
 
-            const subscription = await syncGameNotificationSubscription(savedUser);
             renderAccountPanel();
-            if (!subscription.ok && notifications) {
-                showProfileMessage('Profil enregistré. Les emails ne sont pas encore activés côté serveur : termine la configuration des notifications.', 'error');
-            } else {
-                showProfileMessage('Ton profil a bien été enregistré dans ton compte ZoltroGame.');
-            }
+            showProfileMessage('Ton profil a bien été enregistré dans ton compte ZoltroGame.');
         } catch (error) {
             if (actualAuthUser?.email && usernameChanged && cachedUser.provider !== 'google') {
                 try {
@@ -2848,8 +2870,6 @@ function openWelcomeAuth(mode) {
         if (!overlay) return;
 
         nameField.style.display = 'flex';
-        document.getElementById('authEmailField').style.display = isRegister ? 'flex' : 'none';
-        document.getElementById('authNotificationsField').style.display = isRegister ? 'flex' : 'none';
         title.textContent = isRegister ? 'Créer un compte' : 'Se connecter';
         submitBtn.textContent = isRegister ? 'Créer le compte' : 'Se connecter';
         const feedbackPending = Boolean(window._zoltroFeedbackPending);
@@ -2870,8 +2890,6 @@ function openWelcomeAuth(mode) {
         setTimeout(() => nameInput?.focus(), 40);
         passwordInput.value = '';
         passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
-        document.getElementById('authEmail').value = '';
-        document.getElementById('authNotifications').checked = false;
     }
 
     function closeAuthModal(continueToFeedback = false) {
@@ -2902,30 +2920,9 @@ function openWelcomeAuth(mode) {
         ? window.supabase.createClient(ZOLTRO_SUPABASE_URL, ZOLTRO_SUPABASE_KEY)
         : null;
     const ZOLTRO_USERNAME_DOMAIN = 'users.zoltrogame.com';
-    // Remplace cette valeur par l'UID de ton compte Supabase (Authentication > Users).
-    // Seuls les comptes présents ici peuvent signaler au serveur l'ajout de nouveaux jeux.
-    const ZOLTRO_GAME_CATALOG_ADMIN_IDS = ['REMPLACE_PAR_TON_UID_SUPABASE'];
-    let zoltroCatalogScanUserId = '';
-
-    async function syncGameNotificationSubscription(user) {
-        if (!user?.id || !zoltroSupabase) return { ok: false, reason: 'not-connected' };
-        const enabled = Boolean(user.notifications);
-        const email = String(user.email || '').trim().toLowerCase();
-        if (enabled && !email) return { ok: false, reason: 'missing-email' };
-        const { error } = await zoltroSupabase
-            .from('zoltro_game_notification_subscribers')
-            .upsert({
-                user_id: user.id,
-                email: email || null,
-                enabled,
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id' });
-        if (error) {
-            console.warn('Préférence email non synchronisée :', error);
-            return { ok: false, reason: 'database', error };
-        }
-        return { ok: true };
-    }
+    // Les droits administrateur sont vérifiés dans la table protégée Supabase.
+    // Le superadministrateur est attaché à l'ID du compte, donc un changement de pseudo ne retire pas ses droits.
+    let zoltroAdminPanelUserId = '';
 
     async function syncUsernameAlias(authUser) {
         const authEmail = String(authUser?.email || '').trim().toLowerCase();
@@ -2954,35 +2951,136 @@ function openWelcomeAuth(mode) {
         return usernameToAuthEmail(normalized);
     }
 
-    async function publishCurrentGameCatalogIfAdmin(user) {
-        if (!user?.id || !ZOLTRO_GAME_CATALOG_ADMIN_IDS.includes(user.id)) return;
-        if (zoltroCatalogScanUserId === user.id) return;
-        zoltroCatalogScanUserId = user.id;
-        const seen = new Set();
-        const games = [...document.querySelectorAll('#mainContent .category-section:not([data-category="recent"]) .game-card[href]')]
-            .map(card => {
-                const name = String(card.dataset.name || card.querySelector('.game-info span')?.textContent || '').trim();
-                if (!name) return null;
-                const slug = slugify(card.dataset.gameId || name);
-                if (seen.has(slug)) return null;
-                seen.add(slug);
-                let url = '';
-                try {
-                    const parsed = new URL(card.href, window.location.href);
-                    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') url = parsed.href;
-                } catch (_) {}
-                return url ? { slug, name: name.slice(0, 100), url } : null;
-            })
-            .filter(Boolean);
-        if (!games.length) return;
-        const { data, error } = await zoltroSupabase.functions.invoke('detect-new-games', { body: { games } });
+    async function callZoltroAdminManager(payload) {
+        if (!zoltroSupabase) throw new Error('Service Supabase indisponible.');
+        const { data, error } = await zoltroSupabase.functions.invoke('manage-zoltro-admins', { body: payload });
         if (error) {
-            zoltroCatalogScanUserId = '';
-            console.warn('Détection des nouveaux jeux non disponible :', error);
+            let message = '';
+            try {
+                if (error.context && typeof error.context.json === 'function') {
+                    const responseBody = await error.context.json();
+                    message = responseBody?.error || '';
+                }
+            } catch (_) {}
+            throw new Error(message || error.message || 'Impossible de gérer les administrateurs.');
+        }
+        if (data?.error) throw new Error(data.error);
+        return data || {};
+    }
+
+    async function refreshZoltroAdminList() {
+        const list = document.getElementById('accountAdminList');
+        if (!list) return;
+        const result = await callZoltroAdminManager({ action: 'list' });
+        list.replaceChildren();
+        (result.admins || []).forEach(admin => {
+            const item = document.createElement('li');
+            const label = document.createElement('span');
+            const name = document.createElement('strong');
+            name.textContent = admin.username || 'Membre';
+            label.appendChild(name);
+            if (admin.is_owner) {
+                const ownerTag = document.createElement('small');
+                ownerTag.textContent = ' · Superadministrateur';
+                label.appendChild(ownerTag);
+            }
+            item.appendChild(label);
+            if (!admin.is_owner) {
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'account-admin-remove';
+                remove.textContent = 'Retirer';
+                remove.dataset.username = admin.username || '';
+                remove.addEventListener('click', () => removeZoltroAdmin(admin.username, remove));
+                item.appendChild(remove);
+            }
+            list.appendChild(item);
+        });
+        if (!list.children.length) {
+            const item = document.createElement('li');
+            item.textContent = 'Aucun administrateur pour le moment.';
+            list.appendChild(item);
+        }
+    }
+
+    function setZoltroAdminMessage(text, isError = false) {
+        const message = document.getElementById('accountAdminMessage');
+        if (!message) return;
+        message.textContent = text;
+        message.className = `account-admin-message${isError ? ' error' : ''}`;
+    }
+
+    async function removeZoltroAdmin(username, button) {
+        if (!username || !window.confirm(`Retirer les droits administrateur de ${username} ?`)) return;
+        if (button) button.disabled = true;
+        setZoltroAdminMessage('Retrait des droits…');
+        try {
+            const result = await callZoltroAdminManager({ action: 'remove', username });
+            setZoltroAdminMessage(`${result.username || username} n’est plus administrateur.`);
+            await refreshZoltroAdminList();
+        } catch (error) {
+            setZoltroAdminMessage(error.message || 'Impossible de retirer cet administrateur.', true);
+        } finally {
+            if (button) button.disabled = false;
+        }
+    }
+
+    async function loadZoltroAdminPanel(user) {
+        const panel = document.getElementById('accountAdminPanel');
+        const controls = document.getElementById('accountAdminControls');
+        if (!panel || !controls) return;
+        panel.hidden = true;
+        if (!user?.id || !zoltroSupabase) return;
+        const { data: role, error } = await zoltroSupabase
+            .from('zoltro_game_catalog_admins')
+            .select('is_owner')
+            .eq('user_id', user.id)
+            .maybeSingle();
+        if (error) {
+            console.warn('Lecture du rôle administrateur impossible :', error);
             return;
         }
-        if (data?.baseline) console.info(`Catalogue ZoltroGame initialisé (${data.count || games.length} jeux existants, aucun email envoyé).`);
-        else if (data?.added) console.info(`${data.added} nouveau(x) jeu(x) ajouté(s) à la file de notification.`);
+        if (!role) return;
+
+        panel.hidden = false;
+        const isOwner = Boolean(role.is_owner);
+        document.getElementById('accountAdminRole').textContent = isOwner
+            ? 'Superadministrateur · Tu peux gérer les administrateurs du catalogue.'
+            : 'Administrateur du catalogue · Tu peux ajouter et organiser les jeux du site.';
+        controls.hidden = !isOwner;
+        if (!isOwner || zoltroAdminPanelUserId === user.id) return;
+        zoltroAdminPanelUserId = user.id;
+        setZoltroAdminMessage('Chargement des administrateurs…');
+        try {
+            await refreshZoltroAdminList();
+            setZoltroAdminMessage('Tu peux ajouter un membre déjà inscrit ou retirer ses droits.');
+        } catch (loadError) {
+            setZoltroAdminMessage(loadError.message || 'Chargement impossible.', true);
+            zoltroAdminPanelUserId = '';
+        }
+    }
+
+    async function addZoltroAdmin(event) {
+        event.preventDefault();
+        const input = document.getElementById('accountAdminUsername');
+        const button = document.getElementById('accountAdminAddButton');
+        const username = String(input?.value || '').trim();
+        if (!/^[a-z0-9._-]{3,24}$/i.test(username)) {
+            setZoltroAdminMessage('Pseudo invalide : 3 à 24 caractères, lettres, chiffres, point, tiret ou _.', true);
+            return;
+        }
+        if (button) { button.disabled = true; button.textContent = 'Ajout…'; }
+        setZoltroAdminMessage('Vérification du compte…');
+        try {
+            const result = await callZoltroAdminManager({ action: 'add', username });
+            if (input) input.value = '';
+            setZoltroAdminMessage(`${result.username || username} est maintenant administrateur.`);
+            await refreshZoltroAdminList();
+        } catch (error) {
+            setZoltroAdminMessage(error.message || 'Impossible d’ajouter cet administrateur.', true);
+        } finally {
+            if (button) { button.disabled = false; button.textContent = 'Ajouter'; }
+        }
     }
 
     function usernameToAuthEmail(username) {
@@ -3001,7 +3099,6 @@ function openWelcomeAuth(mode) {
             name,
             username: meta.username || name,
             email: meta.contact_email || (user.email && !user.email.endsWith(`@${ZOLTRO_USERNAME_DOMAIN}`) ? user.email : ''),
-            notifications: Boolean(meta.notifications),
             avatar: meta.avatar || PROFILE_AVATARS[0].id,
             bio: meta.bio || '',
             createdAt: user.created_at || new Date().toISOString(),
@@ -3015,8 +3112,6 @@ function openWelcomeAuth(mode) {
         setCurrentUser(localUser);
         syncUserData();
         syncUsernameAlias(user).catch(error => console.warn('Alias de connexion :', error));
-        syncGameNotificationSubscription(localUser).catch(error => console.warn('Préférence email :', error));
-        publishCurrentGameCatalogIfAdmin(localUser).catch(error => console.warn('Catalogue jeux :', error));
         const message = document.getElementById('authMessage');
         if (message) {
             message.textContent = successText || `Bienvenue ${localUser.name} !`;
@@ -3029,13 +3124,10 @@ function openWelcomeAuth(mode) {
         event.preventDefault();
         const mode = document.querySelector('.auth-tab.active')?.dataset.mode || 'login';
         const nameInput = document.getElementById('authName');
-        const emailInput = document.getElementById('authEmail');
         const passwordInput = document.getElementById('authPassword');
         const message = document.getElementById('authMessage');
-        const email = String(emailInput?.value || '').trim().toLowerCase();
         const password = String(passwordInput?.value || '');
         const name = String(nameInput?.value || '').trim();
-        const wantsNotifications = Boolean(document.getElementById('authNotifications')?.checked);
 
         const showMessage = (text, type='error') => {
             if (message) { message.textContent = text; message.className = `auth-message ${type}`; }
@@ -3046,10 +3138,6 @@ function openWelcomeAuth(mode) {
             return;
         }
         if (!name || !password) { showMessage('Pseudo et mot de passe requis.'); return; }
-        if (mode === 'register' && wantsNotifications && !email) {
-            showMessage('Ajoute ton email pour recevoir les nouveautés.');
-            return;
-        }
         if (password.length < 6) { showMessage('Le mot de passe doit contenir au moins 6 caractères.'); return; }
 
         showMessage(mode === 'register' ? 'Création du compte…' : 'Connexion…', 'info');
@@ -3063,8 +3151,6 @@ function openWelcomeAuth(mode) {
                     password,
                     options: { data: {
                         username: name,
-                        contact_email: email,
-                        notifications: wantsNotifications,
                         avatar: PROFILE_AVATARS[0].id,
                         bio: ''
                     }}
@@ -3096,7 +3182,6 @@ function openWelcomeAuth(mode) {
                     options: { data: {
                         username: legacyUser.username || legacyUser.name || name,
                         contact_email: legacyUser.email || '',
-                        notifications: Boolean(legacyUser.notifications),
                         avatar: legacyUser.avatar || PROFILE_AVATARS[0].id,
                         bio: legacyUser.bio || '',
                         legacy_migrated: true
@@ -3146,8 +3231,6 @@ function openWelcomeAuth(mode) {
                 setCurrentUser(localUser);
                 syncUserData();
                 syncUsernameAlias(user).catch(error => console.warn('Alias de connexion :', error));
-                syncGameNotificationSubscription(localUser).catch(error => console.warn('Préférence email :', error));
-                publishCurrentGameCatalogIfAdmin(localUser).catch(error => console.warn('Catalogue jeux :', error));
             }
         }).catch(error => console.error('Supabase session:', error));
         zoltroSupabase.auth.onAuthStateChange((event, session) => {
@@ -3158,11 +3241,8 @@ function openWelcomeAuth(mode) {
                 // Décale les appels réseau après le callback d'authentification.
                 queueMicrotask(() => {
                     syncUsernameAlias(session.user).catch(error => console.warn('Alias de connexion :', error));
-                    syncGameNotificationSubscription(localUser).catch(error => console.warn('Préférence email :', error));
-                    publishCurrentGameCatalogIfAdmin(localUser).catch(error => console.warn('Catalogue jeux :', error));
-                });
+                        });
             } else if (event === 'SIGNED_OUT') {
-                zoltroCatalogScanUserId = '';
                 localStorage.removeItem(STORAGE_KEYS.session);
                 updateAccountButton();
                 syncUserData();
@@ -3711,6 +3791,7 @@ function openWelcomeAuth(mode) {
         }
 
         document.getElementById('accountProfileForm')?.addEventListener('submit', saveAccountProfile);
+        document.getElementById('accountAdminAddForm')?.addEventListener('submit', addZoltroAdmin);
         document.getElementById('accountEditProfileButton')?.addEventListener('click', () => toggleAccountEditor(true));
         document.getElementById('accountCancelEditButton')?.addEventListener('click', () => toggleAccountEditor(false));
         document.getElementById('accountOverlay')?.addEventListener('click', event => {
@@ -3774,10 +3855,6 @@ function openWelcomeAuth(mode) {
                 <label for="accountEditBio">Bio
                     <textarea id="accountEditBio" maxlength="160" placeholder="Quelques mots sur toi…"></textarea>
                 </label>
-                <label class="account-notifications-toggle" for="accountEditNotifications">
-                    <input id="accountEditNotifications" type="checkbox">
-                    <span>Me prévenir quand de nouveaux jeux arrivent.</span>
-                </label>
                 <div class="account-profile-actions">
                     <button class="account-save-button" type="submit">Enregistrer</button>
                     <button class="account-secondary-button" type="button" id="accountCancelEditButton">Annuler</button>
@@ -3785,6 +3862,19 @@ function openWelcomeAuth(mode) {
             </form>
             <button class="account-secondary-button" type="button" id="accountEditProfileButton">Modifier mon profil</button>
             <p class="account-message" id="accountProfileMessage" aria-live="polite"></p>
+        </section>
+        <section class="account-admin-panel" id="accountAdminPanel" hidden aria-labelledby="accountAdminTitle">
+            <h3 id="accountAdminTitle">Administration ZoltroGame</h3>
+            <p class="account-admin-role" id="accountAdminRole"></p>
+            <div class="account-admin-controls" id="accountAdminControls" hidden>
+                <p class="account-admin-help">Ajoute un pseudo déjà inscrit sur ZoltroGame pour lui donner les droits d’administrateur du catalogue. Seul RK2, le superadministrateur, peut gérer cette liste.</p>
+                <form class="account-admin-form" id="accountAdminAddForm">
+                    <input id="accountAdminUsername" type="text" minlength="3" maxlength="24" autocomplete="off" placeholder="Pseudo du membre" aria-label="Pseudo du membre à promouvoir" required>
+                    <button type="submit" id="accountAdminAddButton">Ajouter</button>
+                </form>
+                <ul class="account-admin-list" id="accountAdminList"></ul>
+                <p class="account-admin-message" id="accountAdminMessage" aria-live="polite"></p>
+            </div>
         </section>
         <div class="account-footer">
             <p class="account-local-note">Ton profil est lié à ton compte ZoltroGame. Tes favoris, playlists et statistiques sont synchronisés avec le cloud lorsque la base de données est configurée.</p>
@@ -3810,14 +3900,6 @@ function openWelcomeAuth(mode) {
                 <label for="authName">Pseudo</label>
                 <input id="authName" type="text" placeholder="Choisis un pseudo" autocomplete="username" required>
             </div>
-            <div class="auth-field" id="authEmailField" style="display:none;">
-                <label for="authEmail">Email pour les nouveautés (facultatif)</label>
-                <input id="authEmail" type="email" placeholder="votre@email.com" autocomplete="email">
-            </div>
-            <label class="auth-field auth-notifications" id="authNotificationsField" style="display:none;" for="authNotifications">
-                <input id="authNotifications" type="checkbox">
-                <span>M’envoyer un email quand de nouveaux jeux arrivent.</span>
-            </label>
             <div class="auth-field">
                 <label for="authPassword">Mot de passe</label>
                 <input id="authPassword" type="password" placeholder="••••••••" autocomplete="current-password" required>
