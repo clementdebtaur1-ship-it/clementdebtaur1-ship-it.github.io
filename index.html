@@ -1029,6 +1029,8 @@
         .game-card.hidden { display: none; }
         .music-card.hidden { display: none; }
         .category-section.hidden { display: none; }
+        #categoryTabs .tab-btn[hidden] { display: none !important; }
+        .recent-game-stats { display:block; margin-top:5px; color:rgba(235,243,255,.72); font:600 .68rem 'Rajdhani',sans-serif; letter-spacing:.02em; text-transform:none; }
         @supports (content-visibility: auto) {
             .category-section { content-visibility: auto; contain-intrinsic-size: 1px 700px; }
         }
@@ -1984,17 +1986,51 @@ body.cloak-open{overflow:hidden!important}
 .game-card > .like-btn:hover { transform: scale(1.12) !important; }
 </style>
 
+
+<style>
+/* Sélecteur des deux versions de GTA V */
+.gta-choice-overlay{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(3,7,13,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto}
+.gta-choice-overlay.active{display:flex}
+.gta-choice-panel{position:relative;width:min(1080px,100%);margin:auto;padding:30px;border:1px solid rgba(180,200,230,.16);border-radius:24px;background:linear-gradient(145deg,#141c29,#0b111b 70%);box-shadow:0 28px 90px rgba(0,0,0,.62)}
+.gta-choice-heading{text-align:center;margin:0 auto 24px;max-width:680px}
+.gta-choice-kicker{display:inline-block;margin-bottom:10px;padding:5px 10px;border:1px solid rgba(150,180,220,.2);border-radius:999px;color:#a9c5e8;font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.gta-choice-heading h2{font-family:'Orbitron',monospace;font-size:clamp(1.25rem,3vw,2rem);color:#fff;margin-bottom:9px}
+.gta-choice-heading p{color:#aab8ca;font-size:1rem;line-height:1.5}
+.gta-choice-close{position:absolute;top:15px;right:15px;width:38px;height:38px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:21px;cursor:pointer}
+.gta-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gta-choice-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.11);border-radius:17px;background:rgba(255,255,255,.035);transition:transform .2s,border-color .2s,background .2s}
+.gta-choice-card{cursor:pointer;outline:none}
+.gta-choice-card:focus-visible{outline:3px solid #aebfd8;outline-offset:4px}
+.gta-choice-card:hover{transform:translateY(-3px);border-color:rgba(160,195,240,.42);background:rgba(255,255,255,.055)}
+.gta-choice-preview{position:relative;display:block;width:100%;aspect-ratio:16/8.7;overflow:hidden;background:#111b2b}
+.gta-choice-preview img{width:100%;height:100%;display:block;object-fit:cover;object-position:top center}
+.gta-choice-preview:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(5,9,15,.8))}
+.gta-choice-card-body{padding:18px}
+.gta-choice-card h3{font-family:'Orbitron',monospace;font-size:1rem;color:#fff;margin-bottom:5px}
+.gta-choice-url{font-size:.78rem;color:#91a9c7;margin-bottom:13px}
+.gta-choice-description{font-size:.9rem;line-height:1.5;color:#c2ccda;margin-bottom:13px;min-height:42px}
+.gta-choice-points{display:grid;gap:8px;margin:0 0 17px;padding:0;list-style:none}
+.gta-choice-points li{display:flex;gap:8px;align-items:flex-start;color:#bdc8d8;font-size:.83rem;line-height:1.4}
+.gta-choice-points strong{color:#edf3ff}
+.gta-choice-status{margin:0 0 14px;padding:9px 10px;border-radius:9px;background:rgba(255,190,90,.08);border:1px solid rgba(255,190,90,.18);color:#e8c994;font-size:.78rem;line-height:1.4}
+.gta-choice-launch{display:flex;align-items:center;justify-content:center;width:100%;min-height:43px;padding:10px 14px;border:1px solid rgba(190,210,240,.22);border-radius:10px;background:linear-gradient(135deg,#dce8f8,#aebfd8);color:#101827;font-weight:800;font-family:'Rajdhani',sans-serif;font-size:1rem;cursor:pointer;transition:filter .2s,transform .2s}
+.gta-choice-launch:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.gta-choice-footnote{margin:18px 0 0;text-align:center;color:#8392a7;font-size:.76rem;line-height:1.5}
+@media(max-width:720px){.gta-choice-overlay{padding:12px;align-items:flex-start}.gta-choice-panel{padding:24px 14px 18px;border-radius:17px;margin:10px auto}.gta-choice-grid{grid-template-columns:1fr}.gta-choice-close{top:10px;right:10px}.gta-choice-heading{padding:0 28px}.gta-choice-description{min-height:0}}
+@media(prefers-reduced-motion:reduce){.gta-choice-card,.gta-choice-launch{transition:none}}
+</style>
+
 </head>
 <body>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     const siteTranslations = {
-        fr: { pageTitle: 'Zoltrogame - Le site de mini-jeux en ligne', title: 'Bienvenue sur Zoltrogame !', search: 'Rechercher un jeu...', fullscreen: 'Plein Écran', random: 'Jeu Aléatoire', all: 'Tous', action: 'Action / FPS', course: 'Course / Conduite', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horreur', emulateur: 'Émulateur', strategie: 'Stratégie', combat: 'Combat', io: '.IO / Survie', party: 'Party Games', gestion: 'Gestion / Économie', puzzle: 'Radio / Réparation / Utile', favoris: 'Mes favoris', musique: 'Musique' },
-        en: { pageTitle: 'Zoltrogame - Online Minigame Site', title: 'Welcome to Zoltrogame!', search: 'Search for a game...', fullscreen: 'Fullscreen', random: 'Random Game', all: 'All', action: 'Action / FPS', course: 'Racing / Driving', sport: 'Sports', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horror', emulateur: 'Emulator', strategie: 'Strategy', combat: 'Combat', io: '.IO / Survival', party: 'Party Games', gestion: 'Management / Economy', puzzle: 'Radio / Repair / Useful', favoris: 'My favorites', musique: 'Music' },
-        es: { pageTitle: 'Zoltrogame - Sitio de minijuegos en línea', title: '¡Bienvenido a Zoltrogame!', search: 'Buscar un juego...', fullscreen: 'Pantalla completa', random: 'Juego aleatorio', all: 'Todos', action: 'Acción / FPS', course: 'Carreras / Conducción', sport: 'Deportes', simulation: 'Simulación', sandbox: 'Sandbox', imagination: 'Imaginación', exploration: 'Exploración / Terror', emulateur: 'Emulador', strategie: 'Estrategia', combat: 'Combate', io: '.IO / Supervivencia', party: 'Juegos de fiesta', gestion: 'Gestión / Economía', puzzle: 'Radio / Reparación / Útil', favoris: 'Mis favoritos', musique: 'Música' },
-        de: { pageTitle: 'Zoltrogame - Website für Online-Minispiele', title: 'Willkommen bei Zoltrogame!', search: 'Spiel suchen...', fullscreen: 'Vollbild', random: 'Zufälliges Spiel', all: 'Alle', action: 'Action / FPS', course: 'Rennen / Fahren', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Fantasie', exploration: 'Erdkundung / Horror', emulateur: 'Emulator', strategie: 'Strategie', combat: 'Kampf', io: '.IO / Überleben', party: 'Partyspiele', gestion: 'Management / Wirtschaft', puzzle: 'Radio / Reparatur / Nützlich', favoris: 'Meine Favoriten', musique: 'Musik' },
-        it: { pageTitle: 'Zoltrogame - Sito di minigiochi online', title: 'Benvenuto su Zoltrogame!', search: 'Cerca un gioco...', fullscreen: 'Schermo intero', random: 'Gioco casuale', all: 'Tutti', action: 'Azione / FPS', course: 'Corse / Guida', sport: 'Sport', simulation: 'Simulazione', sandbox: 'Sandbox', imagination: 'Immaginazione', exploration: 'Esplorazione / Horror', emulateur: 'Emulatore', strategie: 'Strategia', combat: 'Combattimento', io: '.IO / Sopravvivenza', party: 'Giochi di gruppo', gestion: 'Gestione / Economia', puzzle: 'Radio / Riparazione / Utile', favoris: 'I miei preferiti', musique: 'Musica' }
+        fr: { pageTitle: 'Zoltrogame - Le site de mini-jeux en ligne', title: 'Bienvenue sur Zoltrogame !', search: 'Rechercher un jeu...', fullscreen: 'Plein Écran', random: 'Jeu Aléatoire', all: 'Tous', recent: 'Vos derniers jeux', action: 'Action / FPS', course: 'Course / Conduite', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horreur', emulateur: 'Émulateur', strategie: 'Stratégie', combat: 'Combat', io: '.IO / Survie', party: 'Party Games', gestion: 'Gestion / Économie', puzzle: 'Radio / Réparation / Utile', favoris: 'Mes favoris', musique: 'Musique' },
+        en: { pageTitle: 'Zoltrogame - Online Minigame Site', title: 'Welcome to Zoltrogame!', search: 'Search for a game...', fullscreen: 'Fullscreen', random: 'Random Game', all: 'All', recent: 'Recently played', action: 'Action / FPS', course: 'Racing / Driving', sport: 'Sports', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Imagination', exploration: 'Exploration / Horror', emulateur: 'Emulator', strategie: 'Strategy', combat: 'Combat', io: '.IO / Survival', party: 'Party Games', gestion: 'Management / Economy', puzzle: 'Radio / Repair / Useful', favoris: 'My favorites', musique: 'Music' },
+        es: { pageTitle: 'Zoltrogame - Sitio de minijuegos en línea', title: '¡Bienvenido a Zoltrogame!', search: 'Buscar un juego...', fullscreen: 'Pantalla completa', random: 'Juego aleatorio', all: 'Todos', recent: 'Tus últimos juegos', action: 'Acción / FPS', course: 'Carreras / Conducción', sport: 'Deportes', simulation: 'Simulación', sandbox: 'Sandbox', imagination: 'Imaginación', exploration: 'Exploración / Terror', emulateur: 'Emulador', strategie: 'Estrategia', combat: 'Combate', io: '.IO / Supervivencia', party: 'Juegos de fiesta', gestion: 'Gestión / Economía', puzzle: 'Radio / Reparación / Útil', favoris: 'Mis favoritos', musique: 'Música' },
+        de: { pageTitle: 'Zoltrogame - Website für Online-Minispiele', title: 'Willkommen bei Zoltrogame!', search: 'Spiel suchen...', fullscreen: 'Vollbild', random: 'Zufälliges Spiel', all: 'Alle', recent: 'Zuletzt gespielt', action: 'Action / FPS', course: 'Rennen / Fahren', sport: 'Sport', simulation: 'Simulation', sandbox: 'Sandbox', imagination: 'Fantasie', exploration: 'Erdkundung / Horror', emulateur: 'Emulator', strategie: 'Strategie', combat: 'Kampf', io: '.IO / Überleben', party: 'Partyspiele', gestion: 'Management / Wirtschaft', puzzle: 'Radio / Reparatur / Nützlich', favoris: 'Meine Favoriten', musique: 'Musik' },
+        it: { pageTitle: 'Zoltrogame - Sito di minigiochi online', title: 'Benvenuto su Zoltrogame!', search: 'Cerca un gioco...', fullscreen: 'Schermo intero', random: 'Gioco casuale', all: 'Tutti', recent: 'Giocati di recente', action: 'Azione / FPS', course: 'Corse / Guida', sport: 'Sport', simulation: 'Simulazione', sandbox: 'Sandbox', imagination: 'Immaginazione', exploration: 'Esplorazione / Horror', emulateur: 'Emulatore', strategie: 'Strategia', combat: 'Combattimento', io: '.IO / Sopravvivenza', party: 'Giochi di gruppo', gestion: 'Gestione / Economia', puzzle: 'Radio / Riparazione / Utile', favoris: 'I miei preferiti', musique: 'Musica' }
     };
 
     const uiPhraseRows = {
@@ -2085,12 +2121,12 @@ body.cloak-open{overflow:hidden!important}
         'Plein écran':['Fullscreen','Pantalla completa','Vollbild','Schermo intero'],
         'Ouvrir':['Open','Abrir','Öffnen','Apri'],
         'Ce jeu ne peut pas être intégré ici':['This game cannot be embedded here','Este juego no se puede insertar aquí','Dieses Spiel kann hier nicht eingebettet werden','Questo gioco non può essere incorporato qui'],
-        'Certains sites refusent l’affichage intégré. Clique sur « Ouvrir le jeu » pour jouer directement sur le site d’origine.':['Some sites block embedded play. Click “Open game” to play on the original site.','Algunos sitios bloquean la reproducción integrada. Pulsa «Abrir juego» para jugar en el sitio original.','Einige Websites blockieren eingebettete Spiele. Klicke auf „Spiel öffnen“, um auf der Originalseite zu spielen.','Alcuni siti bloccano la riproduzione incorporata. Clicca su «Apri gioco» per giocare sul sito originale.'],
+        'Certains sites bloquent l’affichage intégré. Si le jeu reste vide, clique sur « Ouvrir le jeu » pour le lancer sur son site.':['Some sites block embedded play. Click “Open game” to play on the original site.','Algunos sitios bloquean la reproducción integrada. Pulsa «Abrir juego» para jugar en el sitio original.','Einige Websites blockieren eingebettete Spiele. Klicke auf „Spiel öffnen“, um auf der Originalseite zu spielen.','Alcuni siti bloccano la riproduzione incorporata. Clicca su «Apri gioco» per giocare sul sito originale.'],
         "Certains sites refusent l'affichage intégré. Clique sur « Ouvrir le jeu » pour jouer directement sur le site d'origine.":['Some sites block embedded play. Click “Open game” to play on the original site.','Algunos sitios bloquean la reproducción integrada. Pulsa «Abrir juego» para jugar en el sitio original.','Einige Websites blockieren eingebettete Spiele. Klicke auf „Spiel öffnen“, um auf der Originalseite zu spielen.','Alcuni siti bloccano la riproduzione incorporata. Clicca su «Apri gioco» per giocare sul sito originale.'],
         'WASM Arcade interdit à Zoltrogame d’afficher GTA III dans une fenêtre intégrée. Clique sur « Ouvrir le jeu » pour le lancer sur son site.':['WASM Arcade does not allow Zoltrogame to show GTA III in an embedded window. Click “Open game” to launch it on their site.','WASM Arcade no permite que Zoltrogame muestre GTA III en una ventana integrada. Pulsa «Abrir juego» para abrirlo en su sitio.','WASM Arcade erlaubt Zoltrogame nicht, GTA III in einem eingebetteten Fenster anzuzeigen. Klicke auf „Spiel öffnen“, um es dort zu starten.','WASM Arcade non consente a Zoltrogame di mostrare GTA III in una finestra incorporata. Clicca su «Apri gioco» per avviarlo sul loro sito.'],
         'Réessayer':['Retry','Reintentar','Erneut versuchen','Riprova'],
         'Ouvrir le jeu':['Open game','Abrir juego','Spiel öffnen','Apri gioco'],
-        'Si le jeu ne se charge pas ici, clique sur « Ouvrir » pour le lancer sur le site d’origine.':['If the game does not load here, click “Open” to launch it on the original site.','Si el juego no carga aquí, pulsa «Abrir» para iniciarlo en el sitio original.','Wenn das Spiel hier nicht lädt, klicke auf „Öffnen“, um es auf der Originalseite zu starten.','Se il gioco non si carica qui, clicca su «Apri» per avviarlo sul sito originale.'],
+        'Si le site bloque son affichage intégré ou reste vide, utilise « Ouvrir » pour le lancer sur son site.':['If the game does not load here, click “Open” to launch it on the original site.','Si el juego no carga aquí, pulsa «Abrir» para iniciarlo en el sitio original.','Wenn das Spiel hier nicht lädt, klicke auf „Öffnen“, um es auf der Originalseite zu starten.','Se il gioco non si carica qui, clicca su «Apri» per avviarlo sul sito originale.'],
         'Centre de signalement':['Feedback center','Centro de comentarios','Feedback-Center','Centro segnalazioni'],
         'Choisis le sujet et décris précisément ta demande. Elle sera transmise à l’équipe Zoltrogame.':['Choose a topic and describe your request. It will be sent to the Zoltrogame team.','Elige un tema y describe tu solicitud. Se enviará al equipo de Zoltrogame.','Wähle ein Thema und beschreibe dein Anliegen. Es wird an das Zoltrogame-Team gesendet.','Scegli un argomento e descrivi la richiesta. Verrà inviata al team Zoltrogame.'],
         'Catégorie :':['Category:','Categoría:','Kategorie:','Categoria:'],
@@ -2492,6 +2528,7 @@ function openWelcomeAuth(mode) {
             random: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/></svg>',
             account: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>',
             all: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="12" width="7" height="9" rx="1.5"/></svg>',
+            recent: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
             action: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>',
             course: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l3-3 4 4 7-8"/><circle cx="18" cy="6" r="2"/><path d="M6 18h12"/></svg>',
             sport: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2-1 4h-4l-1-4 3-2ZM9 13l-3 2m9-2 3 2M10 17l2 3 2-3M9 9 6.5 7M15 9l2.5-2"/></svg>',
@@ -3037,6 +3074,148 @@ function openWelcomeAuth(mode) {
     const ZOLTRO_CLOUD_TABLE = 'zoltro_user_data';
     const zoltroCloudLoadPromises = new Map();
     let zoltroCloudSaveQueue = Promise.resolve();
+    let zoltroGameProgress = {};
+    let zoltroActiveGameSession = null;
+    let zoltroGameProgressColumnAvailable = null;
+
+    function getLocalGameProgressKey(userId) {
+        return `zoltro_game_progress_${userId}`;
+    }
+
+    function normalizeGameProgress(value) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+        const normalized = {};
+        Object.entries(value).forEach(([slug, entry]) => {
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+            normalized[slug] = {
+                name: String(entry.name || slug).slice(0, 100),
+                url: typeof entry.url === 'string' ? entry.url.slice(0, 2000) : '',
+                plays: Math.max(0, Number(entry.plays) || 0),
+                totalTimeMs: Math.max(0, Number(entry.totalTimeMs) || 0),
+                lastPlayedAt: typeof entry.lastPlayedAt === 'string' ? entry.lastPlayedAt : '',
+                saveData: entry.saveData && typeof entry.saveData === 'object' ? entry.saveData : null,
+                savedAt: typeof entry.savedAt === 'string' ? entry.savedAt : ''
+            };
+        });
+        return normalized;
+    }
+
+    function mergeGameProgress(remoteProgress, localProgress) {
+        const remote = normalizeGameProgress(remoteProgress);
+        const local = normalizeGameProgress(localProgress);
+        const merged = { ...remote };
+        Object.entries(local).forEach(([slug, localEntry]) => {
+            const remoteEntry = merged[slug] || {};
+            const localIsNewer = !remoteEntry.lastPlayedAt || (localEntry.lastPlayedAt && localEntry.lastPlayedAt > remoteEntry.lastPlayedAt);
+            const localSaveIsNewer = !remoteEntry.savedAt || (localEntry.savedAt && localEntry.savedAt > remoteEntry.savedAt);
+            merged[slug] = {
+                ...remoteEntry,
+                ...localEntry,
+                name: localEntry.name || remoteEntry.name || slug,
+                url: localEntry.url || remoteEntry.url || '',
+                plays: Math.max(Number(remoteEntry.plays) || 0, Number(localEntry.plays) || 0),
+                totalTimeMs: Math.max(Number(remoteEntry.totalTimeMs) || 0, Number(localEntry.totalTimeMs) || 0),
+                lastPlayedAt: localIsNewer ? localEntry.lastPlayedAt : (remoteEntry.lastPlayedAt || localEntry.lastPlayedAt || ''),
+                saveData: localSaveIsNewer && localEntry.saveData ? localEntry.saveData : (remoteEntry.saveData || localEntry.saveData || null),
+                savedAt: localSaveIsNewer && localEntry.savedAt ? localEntry.savedAt : (remoteEntry.savedAt || localEntry.savedAt || '')
+            };
+        });
+        return merged;
+    }
+
+    function saveLocalGameProgress() {
+        const user = getCurrentUser();
+        if (!user?.id) return;
+        try {
+            localStorage.setItem(getLocalGameProgressKey(user.id), JSON.stringify(zoltroGameProgress));
+        } catch (error) {
+            console.warn('Sauvegarde locale de progression impossible :', error);
+        }
+        window.refreshRecentGamesUI?.();
+    }
+
+    function isMissingGameProgressColumn(error) {
+        const message = String(error?.message || error?.details || error?.hint || '');
+        return error?.code === 'PGRST204' || error?.code === '42703' || /game_progress/i.test(message) && /(column|schema cache|does not exist|not found)/i.test(message);
+    }
+
+    function safeGameSaveData(value) {
+        try {
+            const json = JSON.stringify(value);
+            if (!json || json.length > 150000) return null;
+            return JSON.parse(json);
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function flushActiveGameTime(syncCloud = true) {
+        if (!zoltroActiveGameSession) return;
+        const elapsedMs = Math.max(0, Date.now() - zoltroActiveGameSession.startedAt);
+        const totalSeconds = Math.floor(elapsedMs / 1000);
+        const newSeconds = totalSeconds - (zoltroActiveGameSession.recordedSeconds || 0);
+        if (newSeconds <= 0) return;
+        const entry = zoltroGameProgress[zoltroActiveGameSession.slug];
+        if (entry) {
+            entry.totalTimeMs = (Number(entry.totalTimeMs) || 0) + newSeconds * 1000;
+            zoltroActiveGameSession.recordedSeconds = totalSeconds;
+            saveLocalGameProgress();
+            if (syncCloud) persistCloudUserData().catch(error => console.warn('Synchronisation du temps de jeu impossible :', error));
+        }
+    }
+
+    window.recordZoltroGameLaunch = function(url, name) {
+        const user = getCurrentUser();
+        const slug = slugify(name || 'Jeu');
+        if (!user?.id) return slug;
+        flushActiveGameTime(false);
+        const existing = zoltroGameProgress[slug] || {};
+        let safeUrl = '';
+        try { safeUrl = new URL(url, window.location.href).href; } catch (_) {}
+        zoltroGameProgress[slug] = {
+            ...existing,
+            name: String(name || 'Jeu').slice(0, 100),
+            url: safeUrl || existing.url || '',
+            plays: (Number(existing.plays) || 0) + 1,
+            totalTimeMs: Number(existing.totalTimeMs) || 0,
+            lastPlayedAt: new Date().toISOString(),
+            saveData: existing.saveData || null,
+            savedAt: existing.savedAt || ''
+        };
+        zoltroActiveGameSession = { slug, startedAt: Date.now(), recordedSeconds: 0 };
+        saveLocalGameProgress();
+        persistCloudUserData().catch(error => console.warn('Synchronisation de la progression impossible :', error));
+        return slug;
+    };
+
+    window.finishZoltroGameSession = function() {
+        flushActiveGameTime(true);
+        zoltroActiveGameSession = null;
+    };
+
+    window.saveZoltroGameSaveData = function(slug, saveData) {
+        const user = getCurrentUser();
+        if (!user?.id) return false;
+        const safeData = safeGameSaveData(saveData);
+        if (safeData === null) return false;
+        const key = slug || zoltroActiveGameSession?.slug;
+        if (!key) return false;
+        const entry = zoltroGameProgress[key] || { name: key, url: '', plays: 0, totalTimeMs: 0, lastPlayedAt: '' };
+        entry.saveData = safeData;
+        entry.savedAt = new Date().toISOString();
+        zoltroGameProgress[key] = entry;
+        saveLocalGameProgress();
+        persistCloudUserData().catch(error => console.warn('Synchronisation de la sauvegarde impossible :', error));
+        return true;
+    };
+
+    // Mesure du temps de jeu actif, puis synchronisation périodique.
+    setInterval(() => {
+        if (!zoltroActiveGameSession) return;
+        flushActiveGameTime(false);
+        persistCloudUserData().catch(error => console.warn('Synchronisation périodique de la progression impossible :', error));
+    }, 30000);
+    window.addEventListener('pagehide', () => { flushActiveGameTime(true); });
 
     function getCloudMigrationKey(userId) {
         return `zoltro_cloud_migrated_${userId}`;
@@ -3088,18 +3267,35 @@ function openWelcomeAuth(mode) {
         const userId = user.id;
         const pendingLoad = zoltroCloudLoadPromises.get(userId);
         if (pendingLoad) await pendingLoad;
+        saveLocalGameProgress();
 
         const payload = {
             user_id: userId,
             favorites: getLocalFavoriteSlugs(userId),
             playlists: customPlaylists || {},
+            game_progress: normalizeGameProgress(zoltroGameProgress),
             updated_at: new Date().toISOString()
         };
-        zoltroCloudSaveQueue = zoltroCloudSaveQueue.then(async () => {
+        zoltroCloudSaveQueue = zoltroCloudSaveQueue.catch(() => {}).then(async () => {
             const { error } = await zoltroSupabase
                 .from(ZOLTRO_CLOUD_TABLE)
                 .upsert(payload, { onConflict: 'user_id' });
-            if (error) throw error;
+            if (!error) {
+                zoltroGameProgressColumnAvailable = true;
+                return;
+            }
+            // Tant que la colonne JSONB n'a pas été ajoutée, les favoris et playlists continuent de fonctionner.
+            if (isMissingGameProgressColumn(error)) {
+                zoltroGameProgressColumnAvailable = false;
+                const { game_progress, ...legacyPayload } = payload;
+                const { error: fallbackError } = await zoltroSupabase
+                    .from(ZOLTRO_CLOUD_TABLE)
+                    .upsert(legacyPayload, { onConflict: 'user_id' });
+                if (fallbackError) throw fallbackError;
+                console.warn('La colonne game_progress manque dans zoltro_user_data. Les statistiques restent enregistrées sur cet appareil jusqu’à sa création.');
+                return;
+            }
+            throw error;
         });
         return zoltroCloudSaveQueue;
     }
@@ -3125,34 +3321,69 @@ function openWelcomeAuth(mode) {
                 ...getLocalFavoriteSlugs(userId),
                 ...(legacyId ? getLocalFavoriteSlugs(legacyId) : [])
             ])];
-            const { data, error } = await zoltroSupabase
+            let { data, error } = await zoltroSupabase
                 .from(ZOLTRO_CLOUD_TABLE)
-                .select('favorites, playlists')
+                .select('favorites, playlists, game_progress')
                 .eq('user_id', userId)
                 .maybeSingle();
+            let supportsGameProgress = !error;
+            if (error && isMissingGameProgressColumn(error)) {
+                // Compatibilité avec la table avant ajout de la colonne game_progress.
+                ({ data, error } = await zoltroSupabase
+                    .from(ZOLTRO_CLOUD_TABLE)
+                    .select('favorites, playlists')
+                    .eq('user_id', userId)
+                    .maybeSingle());
+                supportsGameProgress = false;
+                zoltroGameProgressColumnAvailable = false;
+            }
             if (error) throw error;
 
             let favorites = Array.isArray(data?.favorites) ? data.favorites : [];
             let playlists = data?.playlists && typeof data.playlists === 'object' ? data.playlists : {};
+            const localProgress = normalizeGameProgress(safeParse(localStorage.getItem(getLocalGameProgressKey(userId)), {}));
+            let mergedProgress = mergeGameProgress(data?.game_progress, localProgress);
             const migrationKey = getCloudMigrationKey(userId);
             const needsMigration = localStorage.getItem(migrationKey) !== '1';
 
             if (needsMigration) {
                 favorites = [...new Set([...favorites, ...localFavorites])];
                 playlists = mergePlaylistData(playlists, localPlaylists);
+                const migrationPayload = {
+                    user_id: userId,
+                    favorites,
+                    playlists,
+                    updated_at: new Date().toISOString()
+                };
+                if (supportsGameProgress) migrationPayload.game_progress = mergedProgress;
                 const { error: saveError } = await zoltroSupabase
                     .from(ZOLTRO_CLOUD_TABLE)
-                    .upsert({ user_id: userId, favorites, playlists, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-                if (saveError) throw saveError;
+                    .upsert(migrationPayload, { onConflict: 'user_id' });
+                if (saveError) {
+                    if (supportsGameProgress && isMissingGameProgressColumn(saveError)) {
+                        supportsGameProgress = false;
+                        zoltroGameProgressColumnAvailable = false;
+                        const { error: fallbackError } = await zoltroSupabase
+                            .from(ZOLTRO_CLOUD_TABLE)
+                            .upsert({ user_id: userId, favorites, playlists, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+                        if (fallbackError) throw fallbackError;
+                    } else {
+                        throw saveError;
+                    }
+                }
                 localStorage.setItem(migrationKey, '1');
             }
 
+            zoltroGameProgress = mergedProgress;
+            zoltroGameProgressColumnAvailable = supportsGameProgress;
+            localStorage.setItem(getLocalGameProgressKey(userId), JSON.stringify(zoltroGameProgress));
             customPlaylists = playlists;
             localStorage.setItem(localKey, JSON.stringify(customPlaylists));
             applyCloudFavorites(userId, favorites);
             renderUserPlaylists();
             injectLikes();
             updateAccountButton();
+            window.refreshRecentGamesUI?.();
         })();
 
         zoltroCloudLoadPromises.set(userId, loadPromise);
@@ -3167,11 +3398,20 @@ function openWelcomeAuth(mode) {
         const user = getCurrentUser();
         const key = getCurrentUserPlaylistsKey();
         customPlaylists = safeParse(localStorage.getItem(key), {});
+        zoltroActiveGameSession = null;
+        zoltroGameProgress = user?.id
+            ? normalizeGameProgress(safeParse(localStorage.getItem(getLocalGameProgressKey(user.id)), {}))
+            : {};
         renderUserPlaylists();
         injectLikes();
         updateAccountButton();
+        window.refreshRecentGamesUI?.();
         if (user?.id && zoltroSupabase) {
-            loadCloudUserData(user).catch(error => {
+            loadCloudUserData(user).then(() => {
+                if (zoltroGameProgressColumnAvailable) {
+                    persistCloudUserData().catch(error => console.warn('Migration de la progression vers le cloud impossible :', error));
+                }
+            }).catch(error => {
                 console.error('Synchronisation ZoltroGame impossible :', error);
                 const message = document.getElementById('accountProfileMessage');
                 if (message) {
@@ -3250,7 +3490,7 @@ function openWelcomeAuth(mode) {
         if (randomBtn) randomBtn.innerHTML = `${getIconSvg('random')}<span>${text.random}</span>`;
         document.querySelectorAll('#categoryTabs .tab-btn').forEach(button => {
             const key = button.dataset.cat;
-            if (text[key]) button.innerHTML = `${getIconSvg(key === 'all' ? 'all' : key === 'favoris' ? 'favoris' : key === 'musique' ? 'musique' : key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'sport' ? 'sport' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'imagination' ? 'imagination' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : 'globe')}<span>${text[key]}</span>`;
+            if (text[key]) button.innerHTML = `${getIconSvg(key === 'all' ? 'all' : key === 'recent' ? 'recent' : key === 'favoris' ? 'favoris' : key === 'musique' ? 'musique' : key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'sport' ? 'sport' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'imagination' ? 'imagination' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : 'globe')}<span>${text[key]}</span>`;
         });
         document.querySelectorAll('.category-section').forEach(section => {
             const title = section.querySelector('.category-title');
@@ -3258,7 +3498,7 @@ function openWelcomeAuth(mode) {
             const key = section.dataset.category;
             if (title && text[key]) title.textContent = text[key].replace(/^[^\p{L}\p{N}]+/u, '').trim();
             if (icon) {
-                const iconKey = key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'sport' ? 'sport' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : key === 'musik' ? 'musique' : 'globe';
+                const iconKey = key === 'recent' ? 'recent' : key === 'action' ? 'action' : key === 'course' ? 'course' : key === 'sport' ? 'sport' : key === 'simulation' ? 'simulation' : key === 'sandbox' ? 'sandbox' : key === 'exploration' ? 'exploration' : key === 'emulateur' ? 'emulateur' : key === 'strategie' ? 'strategie' : key === 'combat' ? 'combat' : key === 'io-survie' ? 'io' : key === 'party' ? 'party' : key === 'gestion' ? 'gestion' : key === 'puzzle' ? 'puzzle' : key === 'musik' ? 'musique' : 'globe';
                 icon.innerHTML = getIconSvg(iconKey);
             }
         });
@@ -3447,6 +3687,7 @@ function openWelcomeAuth(mode) {
     </header>
 
     <div class="category-tabs" id="categoryTabs">
+        <button class="tab-btn" data-cat="recent" id="recentGamesTab" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Vos derniers jeux</span></button>
         <button class="tab-btn active" data-cat="all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="12" width="7" height="9" rx="1.5"/></svg><span>Tous</span></button>
         <button class="tab-btn" data-cat="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg><span>Action / FPS</span></button>
         <button class="tab-btn" data-cat="course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l3-3 4 4 7-8"/><circle cx="18" cy="6" r="2"/><path d="M6 18h12"/></svg><span>Course / Conduite</span></button>
@@ -3466,6 +3707,15 @@ function openWelcomeAuth(mode) {
         <button class="tab-btn" data-cat="musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg><span>Musique</span></button>
     </div>
     <main id="mainContent">
+        <div class="category-section hidden" data-category="recent" id="recentGamesSection" aria-live="polite">
+            <div class="category-header">
+                <span class="category-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
+                <h2 class="category-title">Vos derniers jeux</h2>
+                <span class="category-count" id="count-recent">0 jeu</span>
+                <div class="category-line"></div>
+            </div>
+            <div class="cards-grid" id="recentGamesGrid"></div>
+        </div>
         <div class="category-section" data-category="action">
             <div class="category-header">
                 <span class="category-icon" data-icon="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg></span>
@@ -5697,7 +5947,16 @@ function openWelcomeAuth(mode) {
         sections.forEach(section => {
             const sectionCat = section.dataset.category.toLowerCase();
             const isMusicSection = (sectionCat === 'musique');
-            
+            const isRecentSection = (sectionCat === 'recent');
+
+            if (activeCat === 'recent' && !isRecentSection) {
+                section.classList.add('hidden');
+                return;
+            }
+            if (activeCat !== 'recent' && isRecentSection) {
+                section.classList.add('hidden');
+                return;
+            }
             if (activeCat === 'musique' && !isMusicSection) {
                 section.classList.add('hidden');
                 return;
@@ -5736,6 +5995,69 @@ function openWelcomeAuth(mode) {
         document.getElementById('noResults').style.display = (totalVisible === 0) ? 'block' : 'none';
         updateCounts();
     }
+
+    function formatRecentPlayTime(milliseconds) {
+        const minutes = Math.floor((Number(milliseconds) || 0) / 60000);
+        if (minutes < 1) return 'moins d’une min';
+        if (minutes < 60) return `${minutes} min jouées`;
+        const hours = Math.floor(minutes / 60);
+        const remainder = minutes % 60;
+        return remainder ? `${hours} h ${remainder} min jouées` : `${hours} h jouées`;
+    }
+
+    window.refreshRecentGamesUI = function() {
+        const user = getCurrentUser();
+        const tab = document.getElementById('recentGamesTab');
+        const section = document.getElementById('recentGamesSection');
+        const grid = document.getElementById('recentGamesGrid');
+        const count = document.getElementById('count-recent');
+        if (!tab || !section || !grid) return;
+
+        const entries = user?.id
+            ? Object.entries(normalizeGameProgress(zoltroGameProgress))
+                .filter(([, entry]) => entry.plays > 0)
+                .sort((a, b) => String(b[1].lastPlayedAt || '').localeCompare(String(a[1].lastPlayedAt || '')))
+                .slice(0, 8)
+            : [];
+        const visible = Boolean(user?.id && entries.length);
+        tab.hidden = !visible;
+        section.classList.toggle('hidden', !visible || activeCat !== 'recent');
+        if (!visible) {
+            grid.replaceChildren();
+            if (activeCat === 'recent') {
+                activeCat = 'all';
+                document.querySelectorAll('#categoryTabs .tab-btn').forEach(button => button.classList.toggle('active', button.dataset.cat === 'all'));
+                applyFilter(document.getElementById('searchInput')?.value || '');
+            }
+            return;
+        }
+
+        grid.replaceChildren();
+        entries.forEach(([slug, entry]) => {
+            const allSourceCards = [...document.querySelectorAll('#mainContent .category-section:not([data-category="recent"]) .game-card')];
+            const source = allSourceCards.find(card => entry.url && card.href === entry.url)
+                || allSourceCards.find(card => slugify(card.dataset.name || card.querySelector('.game-info span')?.textContent || '') === slug);
+            if (!source) return;
+            const card = source.cloneNode(true);
+            card.removeAttribute('id');
+            card.classList.remove('hidden');
+            card.dataset.recentCopy = 'true';
+            card.querySelectorAll('.like-btn').forEach(button => button.remove());
+            const meta = document.createElement('small');
+            meta.className = 'recent-game-stats';
+            const playsText = `${entry.plays} partie${entry.plays > 1 ? 's' : ''}`;
+            meta.textContent = `${playsText} · ${formatRecentPlayTime(entry.totalTimeMs)}`;
+            const info = card.querySelector('.game-info');
+            if (info) info.appendChild(meta);
+            grid.appendChild(card);
+        });
+        if (count) {
+            const total = grid.querySelectorAll('.game-card').length;
+            count.textContent = `${total} jeu${total > 1 ? 'x' : ''}`;
+        }
+        injectLikes();
+        if (activeCat === 'recent') applyFilter(document.getElementById('searchInput')?.value || '');
+    };
 
     const searchInput = document.getElementById('searchInput');
 
@@ -5781,6 +6103,7 @@ function openWelcomeAuth(mode) {
     setupYouTubeMusicSearch();
     renderUserPlaylists();
     applyFilter('');
+    window.refreshRecentGamesUI?.();
 
     function toggleFullScreen() {
         if (!document.fullscreenElement) {
@@ -6260,6 +6583,7 @@ function openWelcomeAuth(mode) {
     'w8.snokido.com'
   ]);
   let currentUrl='';
+  let currentProgressSlug='';
   let gameLoadTimer=null;
   const fallback=document.getElementById('zoltro-game-fallback');
 
@@ -6284,7 +6608,7 @@ function openWelcomeAuth(mode) {
     currentUrl=url;
     title.textContent=name || 'Jeu';
     hideGameFallback();
-    setGameFallbackMessage('Certains sites refusent l’affichage intégré. Clique sur « Ouvrir le jeu » pour jouer directement sur le site d’origine.');
+    setGameFallbackMessage('Certains sites bloquent l’affichage intégré. Si le jeu reste vide, clique sur « Ouvrir le jeu » pour le lancer sur son site.');
     document.getElementById('musicPlayer')?.classList.add('game-hidden');
     clearTimeout(gameLoadTimer);
     overlay.classList.add('active');
@@ -6315,12 +6639,28 @@ function openWelcomeAuth(mode) {
             closeZoltroGame();
             return;
         }
+        if (currentUrl) {
+            let expectedOrigin = '';
+            try { expectedOrigin = new URL(currentUrl).origin; } catch (_) {}
+            if (expectedOrigin && event.origin === expectedOrigin) {
+                if (event.data?.type === 'zoltro-game-progress-save') {
+                    window.saveZoltroGameSaveData?.(currentProgressSlug, event.data.saveData);
+                    return;
+                }
+                if (event.data?.type === 'zoltro-game-progress-load-request') {
+                    const saved = zoltroGameProgress?.[currentProgressSlug]?.saveData || null;
+                    event.source.postMessage({ type: 'zoltro-game-progress-load', saveData: saved }, event.origin);
+                    return;
+                }
+            }
+        }
         if(event.data?.type!=='zoltro-open-game') return;
         if(event.data.url!=='https://zoltrogame.com/') return;
         openGameInZoltro(event.data.url,event.data.name || 'GTA Vice City');
     });
 
-  window.closeZoltroGame=function(){
+  window.closeZoltroGame=function(fromPopState){
+    window.finishZoltroGameSession?.();
     overlay.classList.remove('active');
     overlay.setAttribute('aria-hidden','true');
     const musicPlayer=document.getElementById('musicPlayer');
@@ -6332,7 +6672,17 @@ function openWelcomeAuth(mode) {
     frame.src='about:blank';
     document.body.style.overflow='';
     if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    if(window.zoltroGtaHistoryEntry){
+      const shouldGoBack = !fromPopState && history.state && history.state.zoltroGta;
+      window.zoltroGtaHistoryEntry = false;
+      if(shouldGoBack) history.back();
+      window.scrollTo(0,0);
+    }
   };
+
+  window.addEventListener('popstate', function(){
+    if(overlay.classList.contains('active')) window.closeZoltroGame(true);
+  });
 
   window.openCurrentGameNewTab=function(){
     if(currentUrl) window.open(currentUrl,'_blank','noopener,noreferrer');
@@ -6340,6 +6690,11 @@ function openWelcomeAuth(mode) {
 
   frame.addEventListener('load',()=>{
     clearTimeout(gameLoadTimer);
+    if (!currentUrl || !currentProgressSlug || frame.src === 'about:blank') return;
+    try {
+      const targetOrigin = new URL(currentUrl).origin;
+      frame.contentWindow?.postMessage({ type: 'zoltro-game-progress-load-request' }, targetOrigin);
+    } catch (_) { /* Le jeu ne prend peut-être pas en charge les sauvegardes ZoltroGame. */ }
   });
 
   window.toggleZoltroGameFullscreen=function(){
@@ -6350,16 +6705,57 @@ function openWelcomeAuth(mode) {
         }
   };
 
+    window.openGtaChoiceModal=function(){
+        const modal=document.getElementById('gtaChoiceOverlay');
+        if(!modal) return;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden','false');
+        document.body.style.overflow='hidden';
+    };
+    window.closeGtaChoiceModal=function(){
+        const modal=document.getElementById('gtaChoiceOverlay');
+        if(!modal) return;
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden','true');
+        document.body.style.overflow='';
+    };
+    window.openGtaExternal=function(url){
+        if(!url) return;
+        currentProgressSlug = window.recordZoltroGameLaunch?.(url, 'GTA 5') || 'gta-5';
+        // Ouvre le site choisi dans un nouvel onglet et laisse ZoltroGame ouvert.
+        window.open(url, '_blank', 'noopener,noreferrer');
+        closeGtaChoiceModal();
+    };
+    document.addEventListener('keydown',function(e){
+        if(e.key==='Escape' && document.getElementById('gtaChoiceOverlay')?.classList.contains('active')){
+            closeGtaChoiceModal();
+        }
+    });
+
     function launchGame(url,name){
         const host=new URL(url,window.location.href).hostname;
-        if(name==='GTA 5' || name==='GTA San Andreas' || directLaunchHosts.has(host)){
+        if(name==='GTA 5'){
+            currentProgressSlug = 'gta-5';
+            openGtaChoiceModal();
+            return;
+        }
+        currentProgressSlug = window.recordZoltroGameLaunch?.(url, name) || slugify(name);
+        if(name==='GTA San Andreas' || directLaunchHosts.has(host)){
             window.open(url,'_blank','noopener,noreferrer');
             return;
         }
         openGameInZoltro(url,name);
     }
 
-  document.querySelectorAll('.game-card').forEach(card=>{
+  const recentGrid = document.getElementById('recentGamesGrid');
+  recentGrid?.addEventListener('click', function(e){
+    const card = e.target.closest('.game-card');
+    if (!card || e.target.closest('.like-btn')) return;
+    e.preventDefault();
+    launchGame(card.href, card.dataset.name || card.querySelector('.game-info span')?.textContent || 'Jeu');
+  });
+
+  document.querySelectorAll('.game-card:not([data-recent-copy="true"])').forEach(card=>{
     card.addEventListener('click',function(e){
       if(e.target.closest('.like-btn')) return;
       e.preventDefault();
@@ -6371,7 +6767,7 @@ function openWelcomeAuth(mode) {
 
   const oldRandom=window.playRandomGame;
   window.playRandomGame=function(){
-    const visibleGames=document.querySelectorAll('.game-card:not(.hidden)');
+    const visibleGames=document.querySelectorAll('#mainContent .category-section:not([data-category="recent"]) .game-card:not(.hidden)');
     if(!visibleGames.length){ alert(window.translateZoltroUiText("Aucun jeu n'est actuellement visible !")); return; }
     const card=visibleGames[Math.floor(Math.random()*visibleGames.length)];
     launchGame(card.href,card.dataset.name || 'Jeu aléatoire');
@@ -6537,6 +6933,55 @@ document.addEventListener("click", function(event) {
     }
 });
 </script>
+
+
+<div id="gtaChoiceOverlay" class="gta-choice-overlay" aria-hidden="true" onclick="if(event.target===this) closeGtaChoiceModal()">
+  <section class="gta-choice-panel" role="dialog" aria-modal="true" aria-labelledby="gtaChoiceTitle">
+    <button class="gta-choice-close" type="button" aria-label="Fermer" onclick="closeGtaChoiceModal()">×</button>
+    <div class="gta-choice-heading">
+      <span class="gta-choice-kicker">Deux façons de jouer</span>
+      <h2 id="gtaChoiceTitle">Choisis ta version de GTA V</h2>
+      <p>Clique n’importe où sur la carte de ton choix pour ouvrir le jeu dans un nouvel onglet. ZoltroGame reste ouvert dans cet onglet.</p>
+    </div>
+    <div class="gta-choice-grid">
+      <article class="gta-choice-card" role="link" tabindex="0" aria-label="Ouvrir PlayGTA5" onclick="openGtaExternal('https://playgta5.com/')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGtaExternal('https://playgta5.com/')}">
+        <div class="gta-choice-preview">
+          <img src="https://malwaretips.com/blogs/wp-content/uploads/mwt-media/03/03985286a78803ee916a4451a83e1a4ccfdd38e020635b05e77e73f8bb6fb945/479a8103879bed634170140224d8db200b976ed2a4fae0132f127f9a0fcb705f-1280.webp" alt="Aperçu du site PlayGTA5" loading="lazy">
+        </div>
+        <div class="gta-choice-card-body">
+          <h3>PlayGTA5</h3>
+          <div class="gta-choice-url">playgta5.com</div>
+          <p class="gta-choice-description">La version qui propose le mode Online, le mode Histoire et le mode Sandbox, sans publicité.</p>
+          <ul class="gta-choice-points">
+            <li><span>✓</span><span><strong>Mode Online :</strong> oui.</span></li>
+            <li><span>✓</span><span><strong>Modes Histoire et Sandbox :</strong> oui.</span></li>
+            <li><span>✓</span><span><strong>Publicités :</strong> aucune publicité.</span></li>
+            <li><span>✓</span><span><strong>Mods :</strong> oui, en passant par FivePlay.</span></li>
+          </ul>
+          <div class="gta-choice-launch" aria-hidden="true">Ouvrir PlayGTA5</div>
+        </div>
+      </article>
+      <article class="gta-choice-card" role="link" tabindex="0" aria-label="Ouvrir FivePlay" onclick="openGtaExternal('https://v3.fiveplay.lol/')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGtaExternal('https://v3.fiveplay.lol/')}">
+        <div class="gta-choice-preview">
+          <img src="https://image.thum.io/get/width/1200/crop/750/https://v3.fiveplay.lol/" alt="Aperçu du site FivePlay" loading="lazy">
+        </div>
+        <div class="gta-choice-card-body">
+          <h3>FivePlay</h3>
+          <div class="gta-choice-url">v3.fiveplay.lol</div>
+          <p class="gta-choice-description">Une version avec les modes Histoire et Sandbox et la prise en charge des mods, mais sans mode Online.</p>
+          <ul class="gta-choice-points">
+            <li><span>✕</span><span><strong>Mode Online :</strong> non.</span></li>
+            <li><span>✓</span><span><strong>Modes Histoire et Sandbox :</strong> oui.</span></li>
+            <li><span>!</span><span><strong>Publicités :</strong> oui.</span></li>
+            <li><span>✓</span><span><strong>Mods :</strong> oui.</span></li>
+          </ul>
+          <div class="gta-choice-launch" aria-hidden="true">Ouvrir FivePlay</div>
+        </div>
+      </article>
+    </div>
+    <p class="gta-choice-footnote">Les deux sites sont non officiels et ne sont pas publiés par Rockstar Games ; leurs fonctions et leur disponibilité peuvent changer.</p>
+  </section>
+</div>
 
 </body>
 </html>
