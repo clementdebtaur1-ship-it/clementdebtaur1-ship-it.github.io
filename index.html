@@ -2068,7 +2068,7 @@ body.cloak-open{overflow:hidden!important}
         'Enregistrer':['Save','Guardar','Speichern','Salva'],
         'Annuler':['Cancel','Cancelar','Abbrechen','Annulla'],
         'Modifier mon profil':['Edit my profile','Editar mi perfil','Mein Profil bearbeiten','Modifica il mio profilo'],
-        'Compte local uniquement : tes favoris, playlists et informations restent dans ce navigateur. Pas de connexion Google ni de synchronisation entre appareils.':['Local account only: your favorites, playlists, and details stay in this browser. No Google sign-in or syncing between devices.','Solo cuenta local: tus favoritos, listas e información permanecen en este navegador. No hay inicio de sesión con Google ni sincronización entre dispositivos.','Nur lokales Konto: Deine Favoriten, Playlists und Angaben bleiben in diesem Browser. Keine Google-Anmeldung oder Synchronisierung zwischen Geräten.','Solo account locale: preferiti, playlist e informazioni restano in questo browser. Nessun accesso Google o sincronizzazione tra dispositivi.'],
+        'Ton profil est lié à ton compte ZoltroGame. Tes favoris, playlists et statistiques sont synchronisés avec le cloud lorsque la base de données est configurée.':['Your profile is linked to your ZoltroGame account. Your favorites, playlists, and stats sync to the cloud when the database is configured.','Tu perfil está vinculado a tu cuenta de ZoltroGame. Tus favoritos, listas y estadísticas se sincronizan con la nube cuando la base de datos está configurada.','Dein Profil ist mit deinem ZoltroGame-Konto verknüpft. Favoriten, Playlists und Statistiken werden synchronisiert, sobald die Datenbank eingerichtet ist.','Il tuo profilo è collegato al tuo account ZoltroGame. Preferiti, playlist e statistiche si sincronizzano con il cloud quando il database è configurato.'],
         'Se déconnecter':['Log out','Cerrar sesión','Abmelden','Esci'],
         'Non renseigné':['Not provided','No indicado','Nicht angegeben','Non specificato'],
         'Compte déjà créé':['Existing account','Cuenta ya creada','Bestehendes Konto','Account già esistente'],
@@ -2621,12 +2621,13 @@ function openWelcomeAuth(mode) {
 
         const accounts = getAccounts();
         const accountEntry = Object.entries(accounts).find(([, account]) => account && account.id === user.id);
-        const account = accountEntry?.[1] || {};
-        const name = user.name || user.username || 'Joueur';
-        const avatar = PROFILE_AVATARS.find(item => item.id === (account.avatar || user.avatar)) || PROFILE_AVATARS[0];
+        // Le compte Supabase est la source de vérité : il peut ne pas exister dans localStorage.
+        const account = { ...(accountEntry?.[1] || {}) };
+        const name = user.name || user.username || account.name || 'Joueur';
+        const avatar = PROFILE_AVATARS.find(item => item.id === (user.avatar || account.avatar)) || PROFILE_AVATARS[0];
         const favoriteCount = [...document.querySelectorAll('.game-card, .music-card')].filter(isFavorite).length;
         const playlistCount = Object.keys(customPlaylists || {}).length;
-        const createdAt = account.createdAt || user.createdAt;
+        const createdAt = user.createdAt || account.createdAt;
         const date = createdAt ? new Date(createdAt) : null;
         const memberSince = date && !Number.isNaN(date.getTime())
             ? new Intl.DateTimeFormat(activeUiLanguage, { dateStyle: 'long' }).format(date)
@@ -2639,14 +2640,14 @@ function openWelcomeAuth(mode) {
         document.getElementById('accountPlaylistCount').textContent = playlistCount;
         document.getElementById('accountProfileName').textContent = name;
         document.getElementById('accountProfileEmail').textContent = user.email || 'Non renseigné';
-        document.getElementById('accountProfileBio').textContent = account.bio || user.bio || 'Pas encore de bio.';
+        document.getElementById('accountProfileBio').textContent = user.bio || account.bio || 'Pas encore de bio.';
         document.getElementById('accountMemberSince').textContent = memberSince;
         document.getElementById('accountEditName').value = name;
         document.getElementById('accountEditEmail').value = user.email || '';
-        document.getElementById('accountEditBio').value = account.bio || user.bio || '';
-        document.getElementById('accountEditNotifications').checked = typeof account.notifications === 'boolean'
-            ? account.notifications
-            : Boolean(user.notifications);
+        document.getElementById('accountEditBio').value = user.bio || account.bio || '';
+        document.getElementById('accountEditNotifications').checked = typeof user.notifications === 'boolean'
+            ? user.notifications
+            : Boolean(account.notifications);
         renderAccountAvatarChoices(avatar.id);
         document.getElementById('accountProfileMessage').textContent = '';
         document.getElementById('accountProfileMessage').className = 'account-message';
@@ -2683,13 +2684,17 @@ function openWelcomeAuth(mode) {
         if (show) document.getElementById('accountEditName').focus();
     }
 
-    function saveAccountProfile(event) {
+    async function saveAccountProfile(event) {
         event.preventDefault();
-        const user = getCurrentUser();
+        const cachedUser = getCurrentUser();
         const message = document.getElementById('accountProfileMessage');
-        if (!user) {
-            closeAccountModal();
-            openAuthModal('login');
+        const saveButton = document.querySelector('#accountProfileForm .account-save-button');
+        const showProfileMessage = (text, type = 'success') => {
+            message.textContent = text;
+            message.className = `account-message${type === 'error' ? ' error' : ''}`;
+        };
+        if (!cachedUser?.id || !zoltroSupabase) {
+            showProfileMessage('Reconnecte-toi à ton compte puis réessaie.', 'error');
             return;
         }
 
@@ -2697,57 +2702,125 @@ function openWelcomeAuth(mode) {
         const email = document.getElementById('accountEditEmail').value.trim().toLowerCase();
         const bio = document.getElementById('accountEditBio').value.trim();
         const notifications = document.getElementById('accountEditNotifications').checked;
-        const accounts = getAccounts();
-        const accountEntry = Object.entries(accounts).find(([, account]) => account && account.id === user.id);
         if (!name) {
-            message.textContent = 'Le pseudo ne peut pas être vide.';
-            message.className = 'account-message error';
+            showProfileMessage('Le pseudo ne peut pas être vide.', 'error');
             return;
         }
-        if (!accountEntry) {
-            message.textContent = 'Impossible de retrouver ce compte sur cet appareil.';
-            message.className = 'account-message error';
+        try {
+            // Conserve les mêmes règles de pseudo qu'à la connexion/inscription.
+            usernameToAuthEmail(name);
+        } catch (error) {
+            showProfileMessage(error.message, 'error');
             return;
         }
-
-        const usernameKey = `username:${name.toLowerCase()}`;
-        const duplicate = Object.values(accounts).some(account =>
-            account && account.id !== user.id
-            && String(account.username || account.name || '').trim().toLowerCase() === name.toLowerCase()
-        );
-        if (duplicate || (accounts[usernameKey] && accounts[usernameKey].id !== user.id)) {
-            message.textContent = 'Ce pseudo est déjà utilisé.';
-            message.className = 'account-message error';
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showProfileMessage('Entre une adresse e-mail valide.', 'error');
             return;
         }
-
-        const [oldKey, account] = accountEntry;
-        const duplicateEmail = email && Object.values(accounts).some(existingAccount =>
-            existingAccount && existingAccount.id !== user.id
-            && String(existingAccount.email || '').trim().toLowerCase() === email
-        );
-        if (duplicateEmail) {
-            message.textContent = 'Cette adresse e-mail est déjà utilisée.';
-            message.className = 'account-message error';
+        if (notifications && !email) {
+            showProfileMessage('Ajoute une adresse e-mail pour recevoir les nouveautés.', 'error');
             return;
         }
 
-        const updatedAccount = {
-            ...account,
-            name,
-            username: name,
-            email,
-            bio,
-            avatar: selectedAccountAvatar,
-            notifications
-        };
-        if (oldKey !== usernameKey) delete accounts[oldKey];
-        accounts[usernameKey] = updatedAccount;
-        saveAccounts(accounts);
-        setCurrentUser({ ...user, name, username: name, email, bio, avatar: selectedAccountAvatar, notifications });
-        renderAccountPanel();
-        message.textContent = 'Ton profil a bien été mis à jour.';
-        message.className = 'account-message';
+        const accounts = getAccounts();
+        const cachedUsername = String(cachedUser.username || cachedUser.name || '').trim().toLowerCase();
+        const usernameChanged = name.toLowerCase() !== cachedUsername;
+        let actualAuthUser = null;
+        try {
+            if (usernameChanged && cachedUser.provider !== 'google') {
+                const { data: authData, error: authReadError } = await zoltroSupabase.auth.getUser();
+                if (authReadError) throw authReadError;
+                actualAuthUser = authData.user;
+                const isUsernameLogin = String(actualAuthUser?.email || '').toLowerCase().endsWith(`@${ZOLTRO_USERNAME_DOMAIN}`);
+                if (isUsernameLogin) {
+                    // L'alias permet de se reconnecter avec le nouveau pseudo sans changer l'adresse Auth interne.
+                    const { error: aliasError } = await zoltroSupabase
+                        .from('zoltro_login_aliases')
+                        .upsert({
+                            user_id: actualAuthUser.id,
+                            username: name.toLowerCase(),
+                            auth_email: actualAuthUser.email.toLowerCase(),
+                            updated_at: new Date().toISOString()
+                        }, { onConflict: 'user_id' });
+                    if (aliasError) {
+                        if (aliasError.code === '23505') throw new Error('Ce pseudo est déjà utilisé par un autre compte.');
+                        throw new Error('La table de connexion par pseudo manque dans Supabase. Exécute le fichier SQL fourni avant de changer ton pseudo.');
+                    }
+                }
+            }
+        } catch (error) {
+            showProfileMessage(error.message || 'Impossible de vérifier ton compte. Reconnecte-toi puis réessaie.', 'error');
+            return;
+        }
+
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = 'Enregistrement…';
+        }
+        try {
+            // On enregistre dans les métadonnées Supabase : le profil suit le compte sur tous les appareils.
+            const { data, error } = await zoltroSupabase.auth.updateUser({
+                data: {
+                    username: name,
+                    full_name: name,
+                    contact_email: email,
+                    notifications,
+                    bio,
+                    avatar: selectedAccountAvatar
+                }
+            });
+            if (error) throw error;
+            if (!data?.user) throw new Error('Supabase n’a pas confirmé la mise à jour du profil.');
+
+            const savedUser = supabaseUserToLocal(data.user);
+            setCurrentUser(savedUser);
+
+            // Garde aussi une copie locale pour la migration d'anciens comptes, sans en dépendre.
+            const usernameKey = `username:${name.toLowerCase()}`;
+            const oldEntry = Object.entries(accounts).find(([, account]) => account && account.id === cachedUser.id);
+            if (oldEntry && oldEntry[0] !== usernameKey) delete accounts[oldEntry[0]];
+            accounts[usernameKey] = {
+                ...(oldEntry?.[1] || {}),
+                id: cachedUser.id,
+                name,
+                username: name,
+                email,
+                bio,
+                avatar: selectedAccountAvatar,
+                notifications,
+                createdAt: savedUser.createdAt || cachedUser.createdAt
+            };
+            try { saveAccounts(accounts); } catch (localError) { console.warn('Copie locale du profil non enregistrée :', localError); }
+
+            const subscription = await syncGameNotificationSubscription(savedUser);
+            renderAccountPanel();
+            if (!subscription.ok && notifications) {
+                showProfileMessage('Profil enregistré. Les emails ne sont pas encore activés côté serveur : termine la configuration des notifications.', 'error');
+            } else {
+                showProfileMessage('Ton profil a bien été enregistré dans ton compte ZoltroGame.');
+            }
+        } catch (error) {
+            if (actualAuthUser?.email && usernameChanged && cachedUser.provider !== 'google') {
+                try {
+                    const oldUsername = String(cachedUser.username || cachedUser.name || '').trim().toLowerCase();
+                    await zoltroSupabase.from('zoltro_login_aliases').upsert({
+                        user_id: actualAuthUser.id,
+                        username: oldUsername,
+                        auth_email: actualAuthUser.email.toLowerCase(),
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'user_id' });
+                } catch (rollbackError) {
+                    console.warn('Restauration de l’ancien pseudo impossible :', rollbackError);
+                }
+            }
+            console.error('Enregistrement du profil impossible :', error);
+            showProfileMessage(error.message || 'Impossible d’enregistrer le profil. Réessaie.', 'error');
+        } finally {
+            if (saveButton) {
+                saveButton.disabled = false;
+                saveButton.textContent = 'Enregistrer';
+            }
+        }
     }
 
     function openAccountSection(category) {
@@ -2829,6 +2902,88 @@ function openWelcomeAuth(mode) {
         ? window.supabase.createClient(ZOLTRO_SUPABASE_URL, ZOLTRO_SUPABASE_KEY)
         : null;
     const ZOLTRO_USERNAME_DOMAIN = 'users.zoltrogame.com';
+    // Remplace cette valeur par l'UID de ton compte Supabase (Authentication > Users).
+    // Seuls les comptes présents ici peuvent signaler au serveur l'ajout de nouveaux jeux.
+    const ZOLTRO_GAME_CATALOG_ADMIN_IDS = ['REMPLACE_PAR_TON_UID_SUPABASE'];
+    let zoltroCatalogScanUserId = '';
+
+    async function syncGameNotificationSubscription(user) {
+        if (!user?.id || !zoltroSupabase) return { ok: false, reason: 'not-connected' };
+        const enabled = Boolean(user.notifications);
+        const email = String(user.email || '').trim().toLowerCase();
+        if (enabled && !email) return { ok: false, reason: 'missing-email' };
+        const { error } = await zoltroSupabase
+            .from('zoltro_game_notification_subscribers')
+            .upsert({
+                user_id: user.id,
+                email: email || null,
+                enabled,
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+        if (error) {
+            console.warn('Préférence email non synchronisée :', error);
+            return { ok: false, reason: 'database', error };
+        }
+        return { ok: true };
+    }
+
+    async function syncUsernameAlias(authUser) {
+        const authEmail = String(authUser?.email || '').trim().toLowerCase();
+        if (!authUser?.id || !authEmail.endsWith(`@${ZOLTRO_USERNAME_DOMAIN}`)) return { ok: true, skipped: true };
+        const meta = authUser.user_metadata || {};
+        const username = String(meta.username || authEmail.split('@')[0]).trim().toLowerCase();
+        const { error } = await zoltroSupabase
+            .from('zoltro_login_aliases')
+            .upsert({ user_id: authUser.id, username, auth_email: authEmail, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (error) {
+            console.warn('Alias de connexion non synchronisé :', error);
+            return { ok: false, error };
+        }
+        return { ok: true };
+    }
+
+    async function resolveAuthEmailForUsername(username) {
+        const normalized = String(username || '').trim().toLowerCase();
+        const { data, error } = await zoltroSupabase
+            .from('zoltro_login_aliases')
+            .select('auth_email')
+            .eq('username', normalized)
+            .maybeSingle();
+        if (!error && data?.auth_email) return data.auth_email;
+        // Compatibilité avec les comptes créés avant la table d'alias.
+        return usernameToAuthEmail(normalized);
+    }
+
+    async function publishCurrentGameCatalogIfAdmin(user) {
+        if (!user?.id || !ZOLTRO_GAME_CATALOG_ADMIN_IDS.includes(user.id)) return;
+        if (zoltroCatalogScanUserId === user.id) return;
+        zoltroCatalogScanUserId = user.id;
+        const seen = new Set();
+        const games = [...document.querySelectorAll('#mainContent .category-section:not([data-category="recent"]) .game-card[href]')]
+            .map(card => {
+                const name = String(card.dataset.name || card.querySelector('.game-info span')?.textContent || '').trim();
+                if (!name) return null;
+                const slug = slugify(card.dataset.gameId || name);
+                if (seen.has(slug)) return null;
+                seen.add(slug);
+                let url = '';
+                try {
+                    const parsed = new URL(card.href, window.location.href);
+                    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') url = parsed.href;
+                } catch (_) {}
+                return url ? { slug, name: name.slice(0, 100), url } : null;
+            })
+            .filter(Boolean);
+        if (!games.length) return;
+        const { data, error } = await zoltroSupabase.functions.invoke('detect-new-games', { body: { games } });
+        if (error) {
+            zoltroCatalogScanUserId = '';
+            console.warn('Détection des nouveaux jeux non disponible :', error);
+            return;
+        }
+        if (data?.baseline) console.info(`Catalogue ZoltroGame initialisé (${data.count || games.length} jeux existants, aucun email envoyé).`);
+        else if (data?.added) console.info(`${data.added} nouveau(x) jeu(x) ajouté(s) à la file de notification.`);
+    }
 
     function usernameToAuthEmail(username) {
         const normalized = String(username || '').trim().toLowerCase();
@@ -2859,6 +3014,9 @@ function openWelcomeAuth(mode) {
         const localUser = supabaseUserToLocal(user);
         setCurrentUser(localUser);
         syncUserData();
+        syncUsernameAlias(user).catch(error => console.warn('Alias de connexion :', error));
+        syncGameNotificationSubscription(localUser).catch(error => console.warn('Préférence email :', error));
+        publishCurrentGameCatalogIfAdmin(localUser).catch(error => console.warn('Catalogue jeux :', error));
         const message = document.getElementById('authMessage');
         if (message) {
             message.textContent = successText || `Bienvenue ${localUser.name} !`;
@@ -2896,7 +3054,9 @@ function openWelcomeAuth(mode) {
 
         showMessage(mode === 'register' ? 'Création du compte…' : 'Connexion…', 'info');
         try {
-            const authEmail = usernameToAuthEmail(name);
+            const authEmail = mode === 'register'
+                ? usernameToAuthEmail(name)
+                : await resolveAuthEmailForUsername(name);
             if (mode === 'register') {
                 const { data, error } = await zoltroSupabase.auth.signUp({
                     email: authEmail,
@@ -2982,15 +3142,27 @@ function openWelcomeAuth(mode) {
         zoltroSupabase.auth.getSession().then(({ data }) => {
             const user = data?.session?.user;
             if (user) {
-                setCurrentUser(supabaseUserToLocal(user));
+                const localUser = supabaseUserToLocal(user);
+                setCurrentUser(localUser);
                 syncUserData();
+                syncUsernameAlias(user).catch(error => console.warn('Alias de connexion :', error));
+                syncGameNotificationSubscription(localUser).catch(error => console.warn('Préférence email :', error));
+                publishCurrentGameCatalogIfAdmin(localUser).catch(error => console.warn('Catalogue jeux :', error));
             }
         }).catch(error => console.error('Supabase session:', error));
         zoltroSupabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_IN' && session?.user) {
-                setCurrentUser(supabaseUserToLocal(session.user));
+                const localUser = supabaseUserToLocal(session.user);
+                setCurrentUser(localUser);
                 syncUserData();
+                // Décale les appels réseau après le callback d'authentification.
+                queueMicrotask(() => {
+                    syncUsernameAlias(session.user).catch(error => console.warn('Alias de connexion :', error));
+                    syncGameNotificationSubscription(localUser).catch(error => console.warn('Préférence email :', error));
+                    publishCurrentGameCatalogIfAdmin(localUser).catch(error => console.warn('Catalogue jeux :', error));
+                });
             } else if (event === 'SIGNED_OUT') {
+                zoltroCatalogScanUserId = '';
                 localStorage.removeItem(STORAGE_KEYS.session);
                 updateAccountButton();
                 syncUserData();
@@ -2998,9 +3170,9 @@ function openWelcomeAuth(mode) {
         });
     }
 
-    function getFavoriteKey(name) {
+    function getFavoriteKey(name, itemId = '') {
         const user = getCurrentUser();
-        const slug = slugify(name);
+        const slug = slugify(itemId || name);
         if (user && user.id) return `zoltro-favorite-user-${user.id}-${slug}`;
         return `zoltro-favorite-${slug}`;
     }
@@ -3094,7 +3266,8 @@ function openWelcomeAuth(mode) {
                 totalTimeMs: Math.max(0, Number(entry.totalTimeMs) || 0),
                 lastPlayedAt: typeof entry.lastPlayedAt === 'string' ? entry.lastPlayedAt : '',
                 saveData: entry.saveData && typeof entry.saveData === 'object' ? entry.saveData : null,
-                savedAt: typeof entry.savedAt === 'string' ? entry.savedAt : ''
+                savedAt: typeof entry.savedAt === 'string' ? entry.savedAt : '',
+                timeTracked: entry.timeTracked !== false
             };
         });
         return normalized;
@@ -3117,7 +3290,8 @@ function openWelcomeAuth(mode) {
                 totalTimeMs: Math.max(Number(remoteEntry.totalTimeMs) || 0, Number(localEntry.totalTimeMs) || 0),
                 lastPlayedAt: localIsNewer ? localEntry.lastPlayedAt : (remoteEntry.lastPlayedAt || localEntry.lastPlayedAt || ''),
                 saveData: localSaveIsNewer && localEntry.saveData ? localEntry.saveData : (remoteEntry.saveData || localEntry.saveData || null),
-                savedAt: localSaveIsNewer && localEntry.savedAt ? localEntry.savedAt : (remoteEntry.savedAt || localEntry.savedAt || '')
+                savedAt: localSaveIsNewer && localEntry.savedAt ? localEntry.savedAt : (remoteEntry.savedAt || localEntry.savedAt || ''),
+                timeTracked: localIsNewer ? localEntry.timeTracked : (remoteEntry.timeTracked !== false)
             };
         });
         return merged;
@@ -3164,9 +3338,9 @@ function openWelcomeAuth(mode) {
         }
     }
 
-    window.recordZoltroGameLaunch = function(url, name) {
+    window.recordZoltroGameLaunch = function(url, name, trackTime = true, gameId = '') {
         const user = getCurrentUser();
-        const slug = slugify(name || 'Jeu');
+        const slug = slugify(gameId || name || 'Jeu');
         if (!user?.id) return slug;
         flushActiveGameTime(false);
         const existing = zoltroGameProgress[slug] || {};
@@ -3180,9 +3354,10 @@ function openWelcomeAuth(mode) {
             totalTimeMs: Number(existing.totalTimeMs) || 0,
             lastPlayedAt: new Date().toISOString(),
             saveData: existing.saveData || null,
-            savedAt: existing.savedAt || ''
+            savedAt: existing.savedAt || '',
+            timeTracked: Boolean(trackTime)
         };
-        zoltroActiveGameSession = { slug, startedAt: Date.now(), recordedSeconds: 0 };
+        zoltroActiveGameSession = trackTime ? { slug, startedAt: Date.now(), recordedSeconds: 0 } : null;
         saveLocalGameProgress();
         persistCloudUserData().catch(error => console.warn('Synchronisation de la progression impossible :', error));
         return slug;
@@ -3253,8 +3428,17 @@ function openWelcomeAuth(mode) {
 
     function applyCloudFavorites(userId, favorites) {
         const selected = new Set(Array.isArray(favorites) ? favorites : []);
+        // Migration douce de l'ancien favori partagé par les deux fiches Doom Nukem.
+        const legacyFavoriteKey = `zoltro-favorite-user-${userId}-doom-nukem`;
+        const legacyWasFavorite = selected.has('doom-nukem') || localStorage.getItem(legacyFavoriteKey) === '1';
+        if (legacyWasFavorite) {
+            selected.add('doom-nukem-css');
+            selected.add('three-doom');
+        }
+        selected.delete('doom-nukem');
+        localStorage.removeItem(legacyFavoriteKey);
         document.querySelectorAll('.game-card, .music-card').forEach(card => {
-            const slug = slugify(card.dataset.name || card.id);
+            const slug = slugify(card.dataset.gameId || card.dataset.name || card.id);
             const key = `zoltro-favorite-user-${userId}-${slug}`;
             if (selected.has(slug)) localStorage.setItem(key, '1');
             else localStorage.removeItem(key);
@@ -3584,7 +3768,7 @@ function openWelcomeAuth(mode) {
                 <label for="accountEditName">Pseudo
                     <input id="accountEditName" type="text" autocomplete="username" required>
                 </label>
-                <label for="accountEditEmail">Email
+                <label for="accountEditEmail">Email de contact
                     <input id="accountEditEmail" type="email" autocomplete="email">
                 </label>
                 <label for="accountEditBio">Bio
@@ -3603,7 +3787,7 @@ function openWelcomeAuth(mode) {
             <p class="account-message" id="accountProfileMessage" aria-live="polite"></p>
         </section>
         <div class="account-footer">
-            <p class="account-local-note">Compte local uniquement : tes favoris, playlists et informations restent dans ce navigateur. Pas de connexion Google ni de synchronisation entre appareils.</p>
+            <p class="account-local-note">Ton profil est lié à ton compte ZoltroGame. Tes favoris, playlists et statistiques sont synchronisés avec le cloud lorsque la base de données est configurée.</p>
             <button type="button" class="account-logout-button" onclick="logoutFromAccount()">Se déconnecter</button>
         </div>
     </section>
@@ -3834,12 +4018,12 @@ function openWelcomeAuth(mode) {
                     <img class="gif-img" data-src="https://media1.tenor.com/m/kyTHkPMqH4kAAAAd/hordes-io-asian-express.gif" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Animation MakeGif" width="400" loading="eager" decoding="async">
                     <div class="game-info"><span>Hordes.io</span></div>
                 </a>
-				<a href="https://yurkagon.github.io/Doom-Nukem-CSS/" target="_blank" class="game-card" data-name="Doom Nukem" data-cat="action">
+				<a href="https://yurkagon.github.io/Doom-Nukem-CSS/" target="_blank" class="game-card" data-name="Doom Nukem" data-game-id="doom-nukem-css" data-cat="action">
                     <img class="static-img" src="https://1gr.cz/fotky/idnes/15/103/org/ANB5edf29_83687474703a2f2f706c6179736d6172742e.png" alt="Doom Nukem" loading="eager" decoding="async">
                     <img class="gif-img" data-src="https://media1.tenor.com/m/dp4wyZ0yRUcAAAAC/duke-nukem-gaming.gif" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Animation MakeGif" width="400" loading="eager" decoding="async">
                     <div class="game-info"><span>Doom Nukem</span></div>
                 </a>
-				<a href="https://mrdoob.github.io/three-doom/" target="_blank" class="game-card" data-name="Doom Nukem" data-cat="action">
+				<a href="https://mrdoob.github.io/three-doom/" target="_blank" class="game-card" data-name="Doom Nukem" data-game-id="three-doom" data-cat="action">
                     <img class="static-img" src="https://threejs.org/files/projects/2055092218688655794.jpg" alt="Doom Nukem" loading="eager" decoding="async">
                     <img class="gif-img" data-src="https://i.imgur.com/hmynENS.gif" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Animation MakeGif" width="400" loading="eager" decoding="async">
                     <div class="game-info"><span>Doom Nukem</span></div>
@@ -6046,7 +6230,8 @@ function openWelcomeAuth(mode) {
             const meta = document.createElement('small');
             meta.className = 'recent-game-stats';
             const playsText = `${entry.plays} partie${entry.plays > 1 ? 's' : ''}`;
-            meta.textContent = `${playsText} · ${formatRecentPlayTime(entry.totalTimeMs)}`;
+            const timeText = entry.timeTracked ? formatRecentPlayTime(entry.totalTimeMs) : 'temps non mesuré';
+            meta.textContent = `${playsText} · ${timeText}`;
             const info = card.querySelector('.game-info');
             if (info) info.appendChild(meta);
             grid.appendChild(card);
@@ -6246,7 +6431,7 @@ function openWelcomeAuth(mode) {
     function injectLikes() {
         document.querySelectorAll('.game-card, .music-card').forEach(card => {
             if (card.querySelector('.like-btn')) return;
-            const key = getFavoriteKey(card.dataset.name || card.id);
+            const key = getFavoriteKey(card.dataset.name || card.id, card.dataset.gameId || '');
             const liked = localStorage.getItem(key) === '1';
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -6258,7 +6443,7 @@ function openWelcomeAuth(mode) {
                 event.preventDefault();
                 event.stopPropagation();
                 if (!requireAuth()) return;
-                const targetKey = getFavoriteKey(card.dataset.name || card.id);
+                const targetKey = getFavoriteKey(card.dataset.name || card.id, card.dataset.gameId || '');
                 const nowLiked = localStorage.getItem(targetKey) !== '1';
                 if (nowLiked) localStorage.setItem(targetKey, '1');
                 else localStorage.removeItem(targetKey);
@@ -6275,7 +6460,7 @@ function openWelcomeAuth(mode) {
 
     function isFavorite(card) {
         const name = card.dataset.name || card.id || 'item';
-        const key = getFavoriteKey(name);
+        const key = getFavoriteKey(name, card.dataset.gameId || '');
         return localStorage.getItem(key) === '1';
     }
 
@@ -6721,7 +6906,7 @@ function openWelcomeAuth(mode) {
     };
     window.openGtaExternal=function(url){
         if(!url) return;
-        currentProgressSlug = window.recordZoltroGameLaunch?.(url, 'GTA 5') || 'gta-5';
+        currentProgressSlug = window.recordZoltroGameLaunch?.(url, 'GTA 5', false) || 'gta-5';
         // Ouvre le site choisi dans un nouvel onglet et laisse ZoltroGame ouvert.
         window.open(url, '_blank', 'noopener,noreferrer');
         closeGtaChoiceModal();
@@ -6732,15 +6917,16 @@ function openWelcomeAuth(mode) {
         }
     });
 
-    function launchGame(url,name){
+    function launchGame(url,name,gameId=''){
         const host=new URL(url,window.location.href).hostname;
         if(name==='GTA 5'){
             currentProgressSlug = 'gta-5';
             openGtaChoiceModal();
             return;
         }
-        currentProgressSlug = window.recordZoltroGameLaunch?.(url, name) || slugify(name);
-        if(name==='GTA San Andreas' || directLaunchHosts.has(host)){
+        const opensExternalTab = name === 'GTA San Andreas' || directLaunchHosts.has(host);
+        currentProgressSlug = window.recordZoltroGameLaunch?.(url, name, !opensExternalTab, gameId) || slugify(gameId || name);
+        if(opensExternalTab){
             window.open(url,'_blank','noopener,noreferrer');
             return;
         }
@@ -6752,7 +6938,7 @@ function openWelcomeAuth(mode) {
     const card = e.target.closest('.game-card');
     if (!card || e.target.closest('.like-btn')) return;
     e.preventDefault();
-    launchGame(card.href, card.dataset.name || card.querySelector('.game-info span')?.textContent || 'Jeu');
+    launchGame(card.href, card.dataset.name || card.querySelector('.game-info span')?.textContent || 'Jeu', card.dataset.gameId || '');
   });
 
   document.querySelectorAll('.game-card:not([data-recent-copy="true"])').forEach(card=>{
@@ -6761,7 +6947,7 @@ function openWelcomeAuth(mode) {
       e.preventDefault();
       const url=this.href;
       const name=this.dataset.name || this.querySelector('.game-info span')?.textContent || 'Jeu';
-      launchGame(url,name);
+      launchGame(url,name,this.dataset.gameId || '');
     });
     });
 
@@ -6770,7 +6956,7 @@ function openWelcomeAuth(mode) {
     const visibleGames=document.querySelectorAll('#mainContent .category-section:not([data-category="recent"]) .game-card:not(.hidden)');
     if(!visibleGames.length){ alert(window.translateZoltroUiText("Aucun jeu n'est actuellement visible !")); return; }
     const card=visibleGames[Math.floor(Math.random()*visibleGames.length)];
-    launchGame(card.href,card.dataset.name || 'Jeu aléatoire');
+    launchGame(card.href,card.dataset.name || 'Jeu aléatoire',card.dataset.gameId || '');
   };
 
   window.addEventListener('keydown',function(e){
