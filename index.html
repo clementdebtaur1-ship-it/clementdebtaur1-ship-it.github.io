@@ -6039,7 +6039,9 @@ function openWelcomeAuth(mode) {
                 section.classList.add('hidden');
                 return;
             }
-            if (activeCat !== 'recent' && isRecentSection) {
+            // La section des derniers jeux reste visible en tête de « Tous ».
+            // Elle devient la seule section affichée lorsque l'onglet « Vos derniers jeux » est choisi.
+            if (activeCat !== 'recent' && activeCat !== 'all' && isRecentSection) {
                 section.classList.add('hidden');
                 return;
             }
@@ -6107,7 +6109,7 @@ function openWelcomeAuth(mode) {
             : [];
         const visible = Boolean(user?.id && entries.length);
         tab.hidden = !visible;
-        section.classList.toggle('hidden', !visible || activeCat !== 'recent');
+        section.classList.toggle('hidden', !visible || (activeCat !== 'recent' && activeCat !== 'all'));
         if (!visible) {
             grid.replaceChildren();
             if (activeCat === 'recent') {
