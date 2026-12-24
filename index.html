@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZoltroGame</title>
+  <meta name="description" content="ZoltroGame : joue gratuitement à des centaines de mini-jeux en ligne.">
+</head>
+<body>
+  <p style="font-family:Arial;text-align:center;margin-top:50px">
+    Chargement de ZoltroGame...
+  </p>
+
+  <script>
+    (async function () {
+      const timezone = "Europe/Paris";
+
+      const date = new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+
+      const [, month, day] = date.match(/^(\d{2})-(\d{2})$/) || [];
+      const current = month + "-" + day;
+
+      try {
+        const response = await fetch("./evenements.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) throw new Error("Configuration introuvable");
+
+        const config = await response.json();
+
+        function isInRange(today, start, end) {
+          if (start <= end) {
+            return today >= start && today <= end;
+          }
+          return today >= start || today <= end;
+        }
+
+        let target = config.defaultFile || "normal.html";
+
+        for (const event of (config.events || [])) {
+          if (isInRange(current, event.start, event.end)) {
+            target = event.file;
+            break;
+          }
+        }
+
+        const page = await fetch(target, { cache: "no-store" });
+        if (!page.ok) throw new Error("Page introuvable : " + target);
+
+        const html = await page.text();
+        document.open();
+        document.write(html);
+        document.close();
+
+      } catch (error) {
+        document.body.innerHTML =
+          "<h2 style='font-family:Arial;text-align:center'>Impossible de charger ZoltroGame. Vérifie la configuration des événements.</h2>";
+        console.error(error);
+      }
+    })();
+  </script>
+</body>
+</html>
