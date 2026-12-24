@@ -1,0 +1,22 @@
+{
+  "evenements": [
+    {
+      "nom": "saint-valentin",
+      "debut": "02-01",
+      "fin": "02-14",
+      "fichier": "evenements/saint-valentin.html"
+    },
+    {
+      "nom": "halloween",
+      "debut": "10-01",
+      "fin": "10-31",
+      "fichier": "evenements/halloween.html"
+    },
+    {
+      "nom": "noel",
+      "debut": "12-01",
+      "fin": "12-25",
+      "fichier": "evenements/noel.html"
+    }
+  ]
+}
