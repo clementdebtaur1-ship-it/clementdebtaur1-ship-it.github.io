@@ -1,22 +1,24 @@
+
 {
-  "evenements": [
+  "events": [
     {
-      "nom": "saint-valentin",
-      "debut": "02-01",
-      "fin": "02-14",
-      "fichier": "evenements/saint-valentin.html"
+      "name": "Saint-Valentin",
+      "start": "02-01",
+      "end": "02-14",
+      "file": "evenements/saint-valentin.html"
     },
     {
-      "nom": "halloween",
-      "debut": "10-01",
-      "fin": "10-31",
-      "fichier": "evenements/halloween.html"
+      "name": "Halloween",
+      "start": "10-01",
+      "end": "10-31",
+      "file": "evenements/halloween.html"
     },
     {
-      "nom": "noel",
-      "debut": "12-01",
-      "fin": "12-25",
-      "fichier": "evenements/noel.html"
+      "name": "Noël",
+      "start": "12-01",
+      "end": "12-25",
+      "file": "evenements/noel.html"
     }
-  ]
+  ],
+  "defaultFile": "normal.html"
 }
