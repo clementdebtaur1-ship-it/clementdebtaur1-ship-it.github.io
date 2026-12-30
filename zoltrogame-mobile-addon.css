@@ -1,0 +1,242 @@
+/* ZoltroGame — amélioration mobile responsive
+   À charger après les styles existants de index.html. */
+
+@media (max-width: 760px) {
+  :root { scroll-padding-top: 72px; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    min-width: 0;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* En-tête : libère la place des boutons flottants. */
+  header {
+    position: relative !important;
+    top: auto !important;
+    padding: 92px 14px 16px !important;
+    gap: 10px !important;
+  }
+  header > h1 {
+    font-size: clamp(1.35rem, 6vw, 1.85rem) !important;
+    line-height: 1.1;
+    letter-spacing: .015em !important;
+  }
+  .site-intro {
+    max-width: 34rem;
+    font-size: .68rem;
+    line-height: 1.45;
+    letter-spacing: .045em;
+  }
+  .feedback-button,
+  .leetchi-button,
+  .discord-button {
+    position: fixed !important;
+    z-index: 10020 !important;
+    min-height: 36px;
+    padding: 7px 9px !important;
+    font-size: 10px !important;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .feedback-button {
+    top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    left: 8px !important;
+    max-width: calc(50vw - 18px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .leetchi-button {
+    top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    right: 8px !important;
+    max-width: calc(50vw - 18px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .discord-button {
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 43px) !important;
+    right: 8px !important;
+  }
+
+  .search-wrapper { width: 100% !important; }
+  #searchInput,
+  #languageSearch,
+  input,
+  select,
+  textarea { font-size: 16px !important; }
+  #searchInput { min-height: 46px; padding: 12px 14px 12px 44px; }
+  .action-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+    width: 100%;
+    max-width: 520px;
+  }
+  .action-btn {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+    padding: 9px 7px !important;
+    font-size: .62rem !important;
+    line-height: 1.2;
+    letter-spacing: .035em !important;
+  }
+  .language-control {
+    width: 100%;
+    max-width: 520px;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 7px 9px;
+  }
+  #languageSearch { min-width: 0; width: 42% !important; }
+  #languageSwitcher { min-width: 0; width: 42% !important; }
+
+  /* Navigation des catégories en bande horizontale à faire défiler au doigt. */
+  #categoryTabs {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 950 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 9px 12px 10px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  #categoryTabs::-webkit-scrollbar { display: none; }
+  #categoryTabs .tab-btn {
+    flex: 0 0 auto !important;
+    min-height: 38px;
+    max-width: none !important;
+    padding: 7px 11px !important;
+    white-space: nowrap;
+    font-size: .82rem !important;
+    scroll-snap-align: start;
+  }
+
+  main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 17px 12px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .category-section {
+    margin-bottom: 32px !important;
+    scroll-margin-top: 66px !important;
+  }
+  .category-header { gap: 9px; margin-bottom: 13px !important; }
+  .category-title { font-size: clamp(1rem, 4.4vw, 1.25rem) !important; }
+  .cards-grid,
+  .music-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .game-card {
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px !important;
+    touch-action: manipulation;
+  }
+  .game-card .game-info { padding: 24px 8px 8px !important; }
+  .game-card .game-info span { font-size: .68rem !important; line-height: 1.15; }
+  .recent-game-stats { font-size: .58rem !important; }
+  .like-btn { min-width: 34px; min-height: 34px; padding: 5px 8px !important; }
+  .music-card { min-width: 0; }
+
+  /* Lecteur musical : conserve une barre compacte au-dessus de la zone sûre iOS. */
+  .music-player {
+    bottom: max(7px, env(safe-area-inset-bottom, 0px)) !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+  }
+  .music-player-reveal { bottom: env(safe-area-inset-bottom, 0px) !important; }
+
+  /* Fenêtres de compte et formulaires utilisables sans débordement vertical. */
+  .account-welcome-overlay,
+  .auth-overlay,
+  .account-overlay,
+  .playlist-picker-overlay,
+  .feedback-modal-overlay {
+    align-items: flex-start !important;
+    justify-content: center !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .account-panel,
+  .auth-panel,
+  .welcome-box,
+  .playlist-picker,
+  .feedback-modal {
+    width: 100% !important;
+    max-width: 520px;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    margin: 0 auto;
+    border-radius: 16px !important;
+  }
+  .account-panel { padding: 22px 16px !important; }
+  .playlist-picker { padding: 20px 16px !important; }
+  .feedback-modal { min-height: auto !important; padding: 58px 16px 24px !important; }
+
+  /* Commandes du jeu : deux rangées, grandes zones tactiles et hauteur dynamique. */
+  #zoltro-game-overlay { height: 100vh; height: 100dvh; }
+  .zoltro-game-bar {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back title open"
+      "presentation presentation fullscreen";
+    height: auto !important;
+    min-height: 88px;
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+    padding: 8px 9px !important;
+    padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+  }
+  .zoltro-game-bar > :nth-child(1) { grid-area: back; }
+  .zoltro-game-bar > :nth-child(2) { grid-area: title; min-width: 0; font-size: .72rem !important; }
+  .zoltro-game-bar > :nth-child(3) { grid-area: presentation; }
+  .zoltro-game-bar > :nth-child(4) { grid-area: fullscreen; }
+  .zoltro-game-bar > :nth-child(5) { grid-area: open; }
+  .zoltro-game-btn {
+    min-height: 38px;
+    padding: 8px 10px !important;
+    font-size: .72rem !important;
+    line-height: 1.1;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  #zoltro-game-frame { height: auto !important; min-height: 0; flex: 1 1 auto; }
+  .zoltro-game-fallback { inset: calc(92px + env(safe-area-inset-top, 0px)) 0 0 !important; padding: 14px !important; }
+  .zoltro-game-fallback-box { width: 100%; padding: 24px 16px !important; }
+  .zoltro-game-help { display: none; }
+
+  button,
+  .tab-btn,
+  .action-btn { touch-action: manipulation; }
+}
+
+@media (max-width: 390px) {
+  .feedback-button,
+  .leetchi-button { font-size: 9px !important; padding-inline: 7px !important; }
+  .action-btn { font-size: .57rem !important; }
+  .game-card .game-info span { font-size: .62rem !important; }
+  .zoltro-game-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+
+/* Sur écran tactile, ne pas masquer l'image fixe au faux survol. */
+@media (hover: none) and (pointer: coarse) {
+  .game-card:hover { transform: none !important; }
+  .game-card:hover .static-img { opacity: 1 !important; transform: none !important; }
+  .game-card:hover .gif-img { opacity: 0 !important; transform: none !important; }
+}
