@@ -21,10 +21,11 @@
 <script>
 const SUPABASE_URL='https://cgwiejwryawfizfklnwn.supabase.co';
 const SUPABASE_KEY='sb_publishable_f-Irlxtp9F56P4b6X3c57w_uBo_F2lA';
+const $=id=>document.getElementById(id);
 const supabaseReady=!!(window.supabase&&typeof window.supabase.createClient==='function');
 const supabase=supabaseReady?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 if(!supabaseReady){$('loginError').textContent='Le service de connexion ne se charge pas. Vérifie ta connexion Internet ou recharge la page.';}
-const $=id=>document.getElementById(id);let accounts=[];let filter='active';
+let accounts=[];let filter='active';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden'); }
 function showLogin(message=''){ $('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('loginError').textContent=message; }
